@@ -12,30 +12,10 @@ custom_features:
     prompt: RENDERING RESOLUTION
     description: Enhancement. Increase the rendering resolution. Makes 3D objects clearer.
     choices:
-      1x (640x480): 640x480
-      1.25x (800x600): 800x600
-      1.5x (960x720): 960x720
-      1.6x (1024x768): 1024x768
-      2x (1280x960): 1280x960
-      2.25x (1440x1080): 1440x1080
-      2.5x (1600x1200): 1600x1200
-      3x (1920x1440): 1920x1440
-      4x (2560x1920): 2560x1920
-      5x (3200x2400): 3200x2400
-      6x (3840x2880): 3840x2880
-      7x (4480x3360): 4480x3360
-      8x (5120x3840): 5120x3840
-      9x (5760x4320): 5760x4320
-      10x (6400x4800): 6400x4800
-      11x (7040x5280): 7040x5280
-      12x (7680x5760): 7680x5760
-  reicast_dsp:
-    group: ADVANCED OPTIONS
-    prompt: DIGITAL SOUND PROCESSOR
-    description: Enable the Dreamcast DSP for more accurate audio. Only recommended for fast systems.
-    choices:
-      Disabled (Default): disabled
-      Enabled: enabled
+      1x (640x480): 1x
+      2x (1280x960): 2x
+      4x (2560x1920): 4x
+      8x (5120x3840): 8x
   reicast_lightgun1_crosshair:
     group: LIGHT GUN
     prompt: PLAYER 1 CROSSHAIR COLOR
@@ -84,7 +64,7 @@ custom_features:
     prompt: ANISOTROPIC FILTERING
     description: Improves clarity of distant textures when mip-mapping is enabled.
     choices:
-      Off (Default): 'off'
+      Off (Default): disabled
       2x: 2
       4x: 4
       8x: 8
@@ -102,17 +82,10 @@ custom_features:
     prompt: TEXTURE UPSCALING (XBRZ)
     description: Enhancement. Upscales screen textures (2D games only).
     choices:
-      'Off': 1
-      2x: 2
-      4x: 4
-      6x: 6
-  reicast_native_depth_interpolation:
-    group: ADVANCED OPTIONS
-    prompt: NATIVE DEPTH INTERPOLATION
-    description: Helps with texture corruption and depth issues on AMD GPUs. Can also help Intel GPUs in some cases.
-    choices:
       'Off': disabled
-      'On': enabled
+      2x: 2x
+      4x: 4x
+      6x: 6x
   reicast_frame_skipping:
     prompt: FRAMESKIP
     description: Skip frames to improve performance, at the cost of choppy motion.

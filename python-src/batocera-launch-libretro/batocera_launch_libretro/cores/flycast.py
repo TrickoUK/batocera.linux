@@ -20,14 +20,32 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING, ClassVar, Final
 
-from batocera_common.dataclasses import cached_dataclass
+from batocera_common.dataclasses import cached_dataclass, cached_property
 from batocera_launch import precalibrate_reicast_guns
 from batocera_launch_libretro import DisableAnalogModeMixin, RACore
 
 if TYPE_CHECKING:
     from batocera_launch import Controller, Gun, LibretroConfig
+
+
+# The values ParaLLEl DC takes for its options, from what ES and older
+# configs give: RetroArch drops a value its option does not list and the
+# core gets the default.
+_TEXUPSCALE: Final = {'1': 'disabled', '2': '2x', '4': '4x', '6': '6x'}
+_RESOLUTION_SCALES: Final = (8, 4, 2, 1)
+
+
+def _internal_resolution(value: str, /) -> str:
+    """'2x', or a legacy width x height: the largest of 1x/2x/4x/8x that is no larger."""
+    if value in ('1x', '2x', '4x', '8x'):
+        return value
+    try:
+        width = int(value.split('x', 1)[0])
+    except ValueError:
+        return '1x'
+    return next((f'{scale}x' for scale in _RESOLUTION_SCALES if 640 * scale <= width), '1x')
 
 
 @cached_dataclass
@@ -48,6 +66,11 @@ class FlycastVL(DisableAnalogModeMixin, RACore):
 
 @cached_dataclass
 class Flycast(FlycastVL):
+    # batocera's "flycast" core is ParaLLEl DC (libretro/parallel-dc)
+    @cached_property
+    def library_prefix(self) -> str:
+        return 'parallel_dc'
+
     def set_button_mappings(self, controller: Controller, button_mappings: dict[str, str], /) -> None:
         # Some input adaptations for some cores...
         # Z is important, in case l2 (z) is not available for this pad, use l1
@@ -86,9 +109,6 @@ class Flycast(FlycastVL):
         # force vmu all, to save in saves (otherwise, it saves in game_dir, which is bios)
         core_options.set('reicast_per_content_vmus', 'All VMUs')
 
-        # DSP audio
-        core_options.set_from_config('reicast_enable_dsp', 'reicast_dsp', default='disabled')
-
         # Threaded Rendering
         core_options.set('reicast_threaded_rendering', 'enabled')
 
@@ -100,18 +120,26 @@ class Flycast(FlycastVL):
         core_options.set_from_config('reicast_lightgun4_crosshair', default='White' if need_crosses else 'disabled')
 
         # Video resolution
-        core_options.set_from_config('reicast_internal_resolution', default='640x480')
+        core_options.set(
+            'reicast_internal_resolution',
+            _internal_resolution(self.config.get_str('reicast_internal_resolution', '1x')),
+        )
 
-        # Textures Mip-mapping (blur)
-        core_options.set_from_config('reicast_mipmapping', default='disabled')
+        # Textures Mip-mapping (blur): off is the core's "Force Texture LOD0"
+        core_options.set(
+            'reicast_force_texture_lod0',
+            'disabled' if self.config.get('reicast_mipmapping') == 'enabled' else 'enabled',
+        )
 
         # Anisotropic Filtering
-        core_options.set_from_config('reicast_anisotropic_filtering', default='off')
+        anisotropic = self.config.get_str('reicast_anisotropic_filtering', 'disabled')
+        core_options.set('reicast_anisotropic_filtering', 'disabled' if anisotropic == 'off' else anisotropic)
 
         core_options.set_from_config('reicast_alpha_sorting', default='per-triangle (normal)')
 
         # Texture Upscaling (xBRZ)
-        core_options.set_from_config('reicast_texupscale', default='1')
+        texupscale = self.config.get_str('reicast_texupscale', 'disabled')
+        core_options.set('reicast_texupscale', _TEXUPSCALE.get(texupscale, texupscale))
 
         # Frame Skip
         core_options.set_from_config('reicast_frame_skipping', default='disabled')
@@ -144,9 +172,6 @@ class Flycast(FlycastVL):
         # Bios
         core_options.set_from_config('reicast_language', default='Default')
         core_options.set_from_config('reicast_region', default='Default')
-
-        # Native Depth Interpolation
-        core_options.set_from_config('reicast_native_depth_interpolation', default='disabled')
 
         ## Atomiswave / Naomi
 

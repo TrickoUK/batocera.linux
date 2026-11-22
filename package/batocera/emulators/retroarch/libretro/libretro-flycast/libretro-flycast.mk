@@ -3,71 +3,54 @@
 # libretro-flycast
 #
 ################################################################################
-
-LIBRETRO_FLYCAST_VERSION = v2.7
-LIBRETRO_FLYCAST_SITE = https://github.com/flyinghead/flycast.git
-LIBRETRO_FLYCAST_SITE_METHOD=git
-LIBRETRO_FLYCAST_GIT_SUBMODULES=YES
+# ParaLLEl DC (libretro/parallel-dc), the successor of the libretro Flycast
+# core. batocera keeps calling it "flycast"; the library is
+# parallel_dc_libretro.so (batocera_launch_libretro/cores/flycast.py).
+# Version: Commits on Nov 22, 2026
+LIBRETRO_FLYCAST_VERSION = ef4c75545613a608e039b29a2b7efc6bf80547ef
+LIBRETRO_FLYCAST_SITE = $(call github,libretro,parallel-dc,$(LIBRETRO_FLYCAST_VERSION))
 LIBRETRO_FLYCAST_LICENSE = GPLv2
-LIBRETRO_FLYCAST_DEPENDENCIES += retroarch
+LIBRETRO_FLYCAST_DEPENDENCIES = retroarch
 LIBRETRO_FLYCAST_EMULATOR_INFO = flycast.libretro.core.yml
 
-LIBRETRO_FLYCAST_PLATFORM = $(LIBRETRO_PLATFORM)
+# The Makefile's unix platform; it picks the recompiler from ARCH. Its own
+# CFLAGS/LDFLAGS are set with :=, so they are not passed on the command line.
+LIBRETRO_FLYCAST_MAKE_OPTS = platform=unix \
+    GIT_VERSION='" $(shell echo $(LIBRETRO_FLYCAST_VERSION) | cut -c 1-7)"'
 
-LIBRETRO_FLYCAST_CONF_OPTS += -DCMAKE_BUILD_TYPE=Release
-LIBRETRO_FLYCAST_CONF_OPTS += -DBUILD_SHARED_LIBS=OFF
-LIBRETRO_FLYCAST_CONF_OPTS += -DLIBRETRO=ON
-LIBRETRO_FLYCAST_CONF_OPTS += -DUSE_OPENMP=ON
-LIBRETRO_FLYCAST_CONF_OPTS += -DBUILD_EXTERNAL=OFF
-LIBRETRO_FLYCAST_CONF_OPTS += -DUSE_DX9=OFF
-LIBRETRO_FLYCAST_CONF_OPTS += -DUSE_DX11=OFF
-
-# Get version details
-LIBRETRO_FLYCAST_GIT_TAG = \
-    $(shell $(BR2_GIT) -C $(LIBRETRO_FLYCAST_DL_DIR)/git describe --tags --always | tr -d '\n')
-LIBRETRO_FLYCAST_GIT_HASH = \
-    $(shell $(BR2_GIT) -C $(LIBRETRO_FLYCAST_DL_DIR)/git rev-parse --short HEAD | tr -d '\n')
-LIBRETRO_FLYCAST_CONF_OPTS += -DGIT_VERSION=$(LIBRETRO_FLYCAST_GIT_TAG)
-LIBRETRO_FLYCAST_CONF_OPTS += -DGIT_HASH=$(LIBRETRO_FLYCAST_GIT_HASH)
+ifeq ($(BR2_x86_64),y)
+    LIBRETRO_FLYCAST_MAKE_OPTS += ARCH=x86_64
+else ifeq ($(BR2_aarch64),y)
+    LIBRETRO_FLYCAST_MAKE_OPTS += ARCH=aarch64
+else ifeq ($(BR2_arm),y)
+    LIBRETRO_FLYCAST_MAKE_OPTS += ARCH=arm
+else ifeq ($(BR2_RISCV_64),y)
+    LIBRETRO_FLYCAST_MAKE_OPTS += ARCH=riscv64
+endif
 
 ifeq ($(BR2_PACKAGE_BATOCERA_TARGET_X86_64_ANY),y)
     LIBRETRO_FLYCAST_DEPENDENCIES += libgl
-    LIBRETRO_FLYCAST_CONF_OPTS += -DUSE_OPENGL=ON
-else ifeq ($(BR2_PACKAGE_BATOCERA_GLES3),y)
+else ifeq ($(BR2_PACKAGE_HAS_LIBGLES),y)
     LIBRETRO_FLYCAST_DEPENDENCIES += libgles
-    LIBRETRO_FLYCAST_CONF_OPTS += -DUSE_GLES=ON -DUSE_GLES2=OFF
-else ifeq ($(BR2_PACKAGE_BATOCERA_GLES2),y)
-    LIBRETRO_FLYCAST_DEPENDENCIES += libgles
-    LIBRETRO_FLYCAST_CONF_OPTS += -DUSE_GLES2=ON -DUSE_GLES=OFF
+    LIBRETRO_FLYCAST_MAKE_OPTS += FORCE_GLES=1
 endif
 
+# the Vulkan headers are the core's own (core/deps/khronos)
 ifeq ($(BR2_PACKAGE_BATOCERA_VULKAN),y)
-    LIBRETRO_FLYCAST_CONF_OPTS += -DUSE_VULKAN=ON
+    LIBRETRO_FLYCAST_MAKE_OPTS += HAVE_VULKAN=1
 else
-    LIBRETRO_FLYCAST_CONF_OPTS += -DUSE_VULKAN=OFF
+    LIBRETRO_FLYCAST_MAKE_OPTS += HAVE_VULKAN=0
 endif
 
-ifeq ($(BR2_PACKAGE_HAS_LIBMALI),y)
-    LIBRETRO_FLYCAST_DEPENDENCIES += libmali
-    LIBRETRO_FLYCAST_CONF_OPTS += -DUSE_MALI=ON
-endif
-
-ifeq ($(BR2_PACKAGE_BATOCERA_TARGET_RK3399),y)
-    LIBRETRO_FLYCAST_CONF_OPTS += -DRK3399=ON
-else ifeq ($(BR2_PACKAGE_BATOCERA_TARGET_BCM2711),y)
-    LIBRETRO_FLYCAST_CONF_OPTS += -DRPI4=ON
-else ifeq ($(BR2_PACKAGE_BATOCERA_TARGET_BCM2712),y)
-    LIBRETRO_FLYCAST_CONF_OPTS += -DRPI5=ON
-else ifeq ($(BR2_PACKAGE_BATOCERA_TARGET_XU4),y)
-    LIBRETRO_FLYCAST_CONF_OPTS += -DODROIDXU4=ON
-else ifeq ($(BR2_PACKAGE_BATOCERA_TARGET_S922X),y)
-    LIBRETRO_FLYCAST_CONF_OPTS += -DS922X=ON
-endif
-
-define LIBRETRO_FLYCAST_INSTALL_TARGET_CMDS
-	$(INSTALL) -D $(@D)/flycast_libretro.so \
-		$(TARGET_DIR)/usr/lib/libretro/flycast_libretro.so
+define LIBRETRO_FLYCAST_BUILD_CMDS
+	$(TARGET_CONFIGURE_OPTS) $(MAKE) CXX="$(TARGET_CXX)" CC="$(TARGET_CC)" \
+		AS="$(TARGET_AS)" -C $(@D) -f Makefile $(LIBRETRO_FLYCAST_MAKE_OPTS)
 endef
 
-$(eval $(cmake-package))
+define LIBRETRO_FLYCAST_INSTALL_TARGET_CMDS
+	$(INSTALL) -D $(@D)/parallel_dc_libretro.so \
+		$(TARGET_DIR)/usr/lib/libretro/parallel_dc_libretro.so
+endef
+
+$(eval $(generic-package))
 $(eval $(emulator-info-package))
