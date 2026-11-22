@@ -544,3 +544,126 @@ class TestFallback:
         config = SystemConfig.load(_args()).fall_back_to_core('pcsx2')
 
         assert (config.core, config['core'], config.raw_core) == ('pcsx2', 'pcsx2', 'other')
+
+
+class TestLocalLayerParsing:
+    def test_colon_in_a_rom_name(self) -> None:
+        # configparser also splits on ':' by default; ES splits on the first '=' only
+        name = 'Resident Evil: The Umbrella Chronicles.iso'
+        _conf(f'ps2["{name}"].tdp=50', f'ps2["{name}"].emulator=pcsx2', 'ps2.folder["/userdata/roms/ps2/a:b"].f=1')
+
+        config = SystemConfig.load(_args(rom=Path(f'/userdata/roms/ps2/{name}')))
+
+        assert config['tdp'] == '50'
+        assert config.emulator == 'pcsx2'
+        assert SystemConfig.load(_args(rom=Path('/userdata/roms/ps2/a:b/x.iso')))['f'] == '1'
+
+    def test_folder_rules_stay_out_of_the_system_layer(self) -> None:
+        _conf('ps2.folder["/elsewhere"].opt=folder')
+
+        assert 'opt' not in SystemConfig.load(_args())
+        assert not any(key.startswith('folder[') for key in SystemConfig.load(_args()).system_settings)
+
+    def test_command_line_emulator_gets_an_unforced_default_core(self) -> None:
+        _conf('ps2.emulator=libretro', 'ps2.core=other')
+
+        config = SystemConfig.load(_args(emulator='pcsx2'))
+
+        assert (config.emulator, config.core, config.emulator_forced, config.core_forced) == (
+            'pcsx2',
+            'pcsx2',
+            True,
+            False,
+        )
+
+
+# Test vectors for the ES port (FileData/SystemData resolution must give the same results).
+# Image (es_systems): libretro [pcsx2 (default), other], pcsx2 [pcsx2]; config.yml default libretro/pcsx2.
+# Columns: batocera.conf lines, game _selection.conf emulator= (None: no file),
+#          system _selection.conf order= (None: no file), expected (emulator, core, emulator_forced, core_forced)
+_G = f'ps2["{GAME}"]'
+_F = 'ps2.folder["/userdata/roms/ps2/guns"]'
+RESOLUTION_VECTORS: list[tuple[str, list[str], str | None, str | None, tuple[str, str, bool, bool]]] = [
+    ('01 nothing set', [], None, None, ('libretro', 'pcsx2', False, False)),
+    ('02 list first entry', [], None, 'pcsx2/pcsx2 auto', ('pcsx2', 'pcsx2', True, True)),
+    ('03 list skips unavailable', [], None, 'libretro/play pcsx2/pcsx2', ('pcsx2', 'pcsx2', True, True)),
+    ('04 list unknown emulator', [], None, 'play/play libretro/other', ('libretro', 'other', True, True)),
+    ('05 auto stops the list', [], None, 'libretro/play auto pcsx2/pcsx2', ('libretro', 'pcsx2', False, False)),
+    ('06 list runs out', [], None, 'libretro/play', ('libretro', 'pcsx2', False, False)),
+    ('07 emulator only entry', [], None, 'pcsx2', ('pcsx2', 'pcsx2', True, False)),
+    ('08 emulator only, default core', [], None, 'libretro', ('libretro', 'pcsx2', True, False)),
+    ('09 game choice', [], 'libretro/other', 'pcsx2/pcsx2', ('libretro', 'other', True, True)),
+    ('10 game choice unavailable', [], 'libretro/play', 'pcsx2/pcsx2', ('pcsx2', 'pcsx2', True, True)),
+    ('11 game choice auto', [], 'auto', 'pcsx2/pcsx2', ('pcsx2', 'pcsx2', True, True)),
+    ('12 game choice, no list', [], 'pcsx2/pcsx2', None, ('pcsx2', 'pcsx2', True, True)),
+    (
+        '13 system pin beats list',
+        ['ps2.emulator=libretro', 'ps2.core=other'],
+        None,
+        'pcsx2/pcsx2',
+        ('libretro', 'other', True, True),
+    ),
+    ('14 core-only system pin', ['ps2.core=other'], None, 'pcsx2/pcsx2', ('libretro', 'other', True, True)),
+    ('15 emulator-only system pin', ['ps2.emulator=pcsx2'], None, None, ('pcsx2', 'pcsx2', True, False)),
+    (
+        '16 pin set to auto is unset',
+        ['ps2.emulator=auto', 'ps2.core=auto'],
+        None,
+        'pcsx2/pcsx2',
+        ('pcsx2', 'pcsx2', True, True),
+    ),
+    (
+        '17 unavailable pin skipped',
+        ['ps2.emulator=libretro', 'ps2.core=play'],
+        None,
+        'pcsx2/pcsx2',
+        ('pcsx2', 'pcsx2', True, True),
+    ),
+    (
+        '18 game choice beats system pin',
+        ['ps2.emulator=pcsx2'],
+        'libretro/other',
+        None,
+        ('libretro', 'other', True, True),
+    ),
+    (
+        '19 game pin beats game choice',
+        [f'{_G}.emulator=pcsx2', f'{_G}.core=pcsx2'],
+        'libretro/other',
+        None,
+        ('pcsx2', 'pcsx2', True, True),
+    ),
+    (
+        '20 folder beats system pin',
+        [f'{_F}.emulator=pcsx2', 'ps2.emulator=libretro', 'ps2.core=other'],
+        None,
+        None,
+        ('pcsx2', 'pcsx2', True, False),
+    ),
+    (
+        '21 game choice beats folder',
+        [f'{_F}.emulator=pcsx2'],
+        'libretro/other',
+        None,
+        ('libretro', 'other', True, True),
+    ),
+    ('22 bad list entries dropped', [], None, 'a/b/c ../x pcsx2/pcsx2', ('pcsx2', 'pcsx2', True, True)),
+]
+
+
+@pytest.mark.parametrize(
+    ('lines', 'game', 'order', 'expected'),
+    [pytest.param(lines, game, order, expected, id=name) for name, lines, game, order, expected in RESOLUTION_VECTORS],
+)
+def test_resolution_vectors(
+    lines: list[str], game: str | None, order: str | None, expected: tuple[str, str, bool, bool]
+) -> None:
+    _conf(*lines)
+    if game is not None:
+        _write(f'games/ps2/{GAME}/_selection.conf', f'emulator={game}')
+    if order is not None:
+        _write('systems/ps2/_selection.conf', f'order={order}')
+
+    config = SystemConfig.load(_args())
+
+    assert (config.emulator, config.core, config.emulator_forced, config.core_forced) == expected

@@ -144,6 +144,8 @@ def _format(values: Mapping[str, str], /) -> str:
 def write_options_file(path: Path, values: Mapping[str, str], /) -> bool:
     """Write an options file atomically; an empty mapping deletes the file.
 
+    Deleting the last file of a directory removes the directory too, so an orphan check that
+    looks for games/<system>/<rom>/ only finds games that still have settings.
     Returns whether anything on disk changed. Nothing is written when the content is the same.
     """
     if not values:
@@ -153,6 +155,12 @@ def write_options_file(path: Path, values: Mapping[str, str], /) -> bool:
             return False
 
         _logger.info('removed %s', path)
+
+        try:
+            path.parent.rmdir()
+        except OSError:
+            pass  # not empty (or gone): leave it
+
         return True
 
     content = _format(values)

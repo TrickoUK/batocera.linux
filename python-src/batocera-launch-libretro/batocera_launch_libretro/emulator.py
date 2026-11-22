@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import logging
 import shutil
-from dataclasses import field, replace
+from dataclasses import field
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
@@ -144,8 +144,7 @@ class Libretro(SpecialDecorationsMixin, Emulator):
 
         # Fix for the removed MESS/MAMEVirtual cores
         if self.config.core in {'mess', 'mamevirtual'}:
-            self.config = replace(self.config, core='mame')
-            self.config['core'] = 'mame'
+            self.config = self.config.fall_back_to_core('mame')
 
         self.lr_core = load_core(self)
 

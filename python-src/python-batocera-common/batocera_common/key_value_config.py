@@ -53,11 +53,16 @@ class KeyValueConfig:
     path: Path | None = None
     read_encoding: str | None = field(kw_only=True, default='latin1')
     separator: str = field(kw_only=True, default='')
+    # ES splits lines on the first '=' only; the default also splits on ':', which breaks
+    # keys such as ps3["Resident Evil: The Umbrella Chronicles.psn"].tdp
+    delimiters: tuple[str, ...] = field(kw_only=True, default=('=', ':'))
 
     __config: CaseSensitiveConfigParser = field(init=False)
 
     def __post_init__(self) -> None:
-        self.__config = CaseSensitiveConfigParser(interpolation=None, strict=False, allow_unnamed_section=True)
+        self.__config = CaseSensitiveConfigParser(
+            interpolation=None, strict=False, allow_unnamed_section=True, delimiters=self.delimiters
+        )
         self.__config.add_section(UNNAMED_SECTION)
 
         if self.path is not None:

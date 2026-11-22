@@ -158,9 +158,30 @@ def resolve_selection(
     *,
     unavailable: Collection[tuple[str, str]] = (),
 ) -> ResolvedSelection:
-    """Pick the first candidate this image can run; a ``None`` candidate is ``auto`` and stops the search.
+    """Pick the emulator/core that runs (system.options.split=1). ES must implement the same steps.
 
-    Unavailable candidates are skipped and logged, nothing is ever written back.
+    1. Candidates, in this order (see _split_candidates()):
+       a. batocera.conf ``<sys>["<rom>"].emulator`` / ``.core`` (local game pin)
+       b. ``games/<sys>/<rom>/_selection.conf`` ``emulator=<emu>/<core>`` (synced game choice;
+          ``auto``, empty or unparsable means "no choice")
+       c. batocera.conf ``<sys>.folder["<rom dir>"].emulator`` / ``.core`` (local folder pin)
+       d. batocera.conf ``<sys>.emulator`` / ``.core`` (local system pin)
+       e. ``systems/<sys>/_selection.conf`` ``order=``: space-separated ``<emu>/<core>``, ``<emu>``
+          or ``auto`` entries, in order; unparsable entries are dropped
+       For a pin, ``''``/``auto``/``default`` count as unset; a core with no emulator pairs with the
+       image's default emulator; an emulator with no core means "its default core".
+    2. Take the candidates in order. An ``auto`` entry of the list stops the search (go to 4).
+    3. A candidate is available when:
+       - no es_systems*.cfg names the system: always (nothing to check against); an emulator with
+         no core then gets the image default core if it is the image default emulator, else '';
+       - otherwise its emulator is offered for the system (the last es_systems*.cfg naming the
+         system wins) and, if it names a core and the emulator lists cores, that core is listed.
+         No core named: the emulator's ``default="true"`` core, else its first core, else ''.
+       The first available candidate wins: emulator_forced, and core_forced if it named a core.
+       Unavailable ones are skipped and logged; nothing is written.
+    4. Nothing available (or ``auto`` reached): the image default (config.yml), not forced.
+    5. Then (in _load_split): ``-emulator`` replaces the emulator (forced) and, if it differs, the
+       core becomes that emulator's default core (not forced); ``-core`` replaces the core (forced).
     """
     for source, candidate in candidates:
         if candidate is None:
@@ -392,6 +413,12 @@ class SystemConfig(Config):
             return config
 
         # the options files follow the core that really runs
+        _logger.info(
+            '%s: using %s/%s with its options files (not the next _selection.conf entry: the emulator is already chosen)',
+            self.system,
+            self.emulator,
+            core,
+        )
         return type(self).load(
             self.cli_args,
             _fallback=ResolvedSelection(self.emulator, core, self.emulator_forced, self.core_forced, 'fallback'),
@@ -491,10 +518,14 @@ class SystemConfig(Config):
         default_emulator = system_defaults.get('emulator') or ''
         global_settings = user_config.section('global')
 
-        # exact names: KeyValueConfig.section() lets differently punctuated rom names share settings
-        game_local = exact_section(user_config, f'{system}["{game_settings_name(rom.name)}"]')
-        folder_local = user_config.section(f'{system}.folder["{rom.parent}"]')
-        system_local = user_config.section(system)
+        # the batocera.conf layers split on '=' only, as ES does (a rom name may contain ':'), and
+        # match the exact name: KeyValueConfig.section() lets differently punctuated names share settings
+        local_config = KeyValueConfig(BATOCERA_CONF, delimiters=('=',))
+        game_local = exact_section(local_config, f'{system}["{game_settings_name(rom.name)}"]')
+        folder_local = exact_section(local_config, f'{system}.folder["{rom.parent}"]')
+        system_local = {
+            key: value for key, value in exact_section(local_config, system).items() if not key.startswith('folder[')
+        }
         tree = OptionsTree(system, rom.name)
         offered = _system_emulator_cores(system)
 
@@ -515,7 +546,8 @@ class SystemConfig(Config):
                     core = _default_core(cores)
                 elif args.emulator == default_emulator:
                     core = system_defaults.get('core') or ''
-                resolved = ResolvedSelection(args.emulator, core, True, resolved.core_forced, 'command line')
+                # that emulator's default core, not forced unless -core names it (below)
+                resolved = ResolvedSelection(args.emulator, core, True, False, 'command line')
             elif args.emulator is not None:
                 resolved = replace(resolved, emulator_forced=True, source='command line')
 

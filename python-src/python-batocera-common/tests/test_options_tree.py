@@ -171,3 +171,23 @@ def test_exact_section() -> None:
     config['snes.ratio'] = 'full'
     assert exact_section(config, 'snes["Game (USA).zip"]') == {'ratio': '4/3'}
     assert exact_section(config, 'snes["Game [USA].zip"]') == {'ratio': '16/9'}
+
+
+def test_deleting_the_last_file_removes_the_game_dir() -> None:
+    game = Path('/o/games/ps2/g.iso')
+    write_options_file(game / '_any.conf', {'a': '1'})
+    write_options_file(game / '_selection.conf', {'emulator': 'pcsx2/pcsx2'})
+
+    write_options_file(game / '_any.conf', {})
+    assert game.is_dir()
+
+    write_options_file(game / '_selection.conf', {})
+    assert not game.exists()
+    assert Path('/o/games/ps2').is_dir()
+
+
+def test_colon_delimiter_is_opt_in() -> None:
+    path = Path('/b.conf')
+    path.write_text('ps3["RE: UC.psn"].tdp=50\n')
+    assert exact_section(KeyValueConfig(path), 'ps3["RE: UC.psn"]') == {}
+    assert exact_section(KeyValueConfig(path, delimiters=('=',)), 'ps3["RE: UC.psn"]') == {'tdp': '50'}
