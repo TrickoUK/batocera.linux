@@ -74,9 +74,53 @@ stopWineServer() {
     return 1
 }
 
+# system.options.split=1: per-system/per-game options can live in /userdata/system/options,
+# which batocera-settings-get doesn't read. batocera-options-get resolves them like the launcher;
+# load_split_options (run in the main shell, get_setting runs in $(...) subshells) caches them.
+# With the switch off nothing below runs python and get_setting is unchanged.
+case "$(/usr/bin/batocera-settings-get system.options.split 2>/dev/null)" in
+    1|true|on|enabled) SPLIT_OPTIONS_ON=1 ;;
+    *) SPLIT_OPTIONS_ON= ;;
+esac
+declare -A SPLIT_OPTIONS=()
+SPLIT_OPTIONS_FOR=
+
+# Arguments: system, game
+load_split_options() {
+    local line
+    local -a args=(--system "$1")
+    [[ -n "${SPLIT_OPTIONS_ON}" ]] || return 1
+    [[ "${SPLIT_OPTIONS_FOR}" = "$1|$2" ]] && return 0
+    SPLIT_OPTIONS=()
+    if [[ "$(basename "${GAMENAME}")" = "$2" ]]; then
+        args+=(--rom "${GAMENAME}")
+    elif [[ -n "$2" ]]; then
+        args+=(--rom "/userdata/roms/$1/$2")
+    fi
+    while IFS= read -r line; do
+        [[ "$line" = *=* ]] && SPLIT_OPTIONS["${line%%=*}"]="${line#*=}"
+    done < <(/usr/bin/batocera-options-get "${args[@]}")
+    SPLIT_OPTIONS_FOR="$1|$2"
+}
+
 # Arguments: key, system, game
 get_setting() {
+    if [[ -n "${SPLIT_OPTIONS_ON}" ]]; then
+        load_split_options "$2" "$3"
+        [[ -n "${SPLIT_OPTIONS[$1]}" ]] || return 1
+        echo "${SPLIT_OPTIONS[$1]}"
+        return 0
+    fi
     /usr/bin/batocera-settings-get "$2[\"$3\"].$1" "$2.$1" "global.$1"
+}
+
+# Arguments: key, system (the system level only)
+get_system_setting() {
+    if [[ -n "${SPLIT_OPTIONS_ON}" ]]; then
+        /usr/bin/batocera-options-get --system "$2" "$1"
+        return $?
+    fi
+    /usr/bin/batocera-settings-get "$2.$1"
 }
 
 find_wine_dir() {
@@ -1192,8 +1236,11 @@ init_wine() {
     # Check the system's display mode once at the start
     SYSTEM_DISPLAY_MODE=$(batocera-resolution getDisplayMode)
 
+    # cache the split options once in this shell (system.options.split=1 only)
+    [[ -n "${SPLIT_OPTIONS_ON}" ]] && load_split_options "${SYSTEM}" "${ROMGAMENAME}"
+
     ## Wine detection
-    WINE_RUNNER="$(/usr/bin/batocera-settings-get windows.wine-runner)"
+    WINE_RUNNER="$(get_system_setting wine-runner windows)"
     # wine-proton emulates the display modes that gamescope cannot scale
     if [[ -z "$WINE_RUNNER" && "${XDG_CURRENT_DESKTOP}" = "gamescope" && -x /usr/wine/wine-proton/bin/wine ]]; then
         WINE_RUNNER="wine-proton"

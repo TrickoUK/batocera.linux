@@ -667,3 +667,80 @@ def test_resolution_vectors(
     config = SystemConfig.load(_args())
 
     assert (config.emulator, config.core, config.emulator_forced, config.core_forced) == expected
+
+
+class TestOptionsGet:
+    """batocera-options-get, the shell scripts' view (batocera-wine, wine.toolbox)."""
+
+    def test_switch(self) -> None:
+        from batocera_launch.config.options_get import main
+
+        _conf(split=False)
+        with pytest.raises(SystemExit) as exit_info:
+            main(['--enabled'])
+        assert exit_info.value.code == 1
+
+        _conf()
+        with pytest.raises(SystemExit) as exit_info:
+            main(['--enabled'])
+        assert exit_info.value.code == 0
+
+    def test_game_chain_without_image_defaults(self) -> None:
+        from batocera_launch.config.options_get import user_options
+
+        _conf(f'{_G}.local=game', 'global.g=global')
+        _write(f'games/ps2/{GAME}/libretro.pcsx2.conf', 'runner=game-core')
+        _write('systems/ps2/_any.conf', 'runner=system', 'sys=1')
+
+        options = user_options('ps2', ROM)
+
+        assert dict(options) == {'local': 'game', 'runner': 'game-core', 'sys': '1', 'g': 'global'}
+        assert 'imagedefault' not in options
+
+    def test_system_level_has_no_game_layers(self) -> None:
+        from batocera_launch.config.options_get import user_options
+
+        _conf()
+        _write(f'games/ps2/{GAME}/_any.conf', 'runner=game')
+        _write('systems/ps2/_any.conf', 'runner=system')
+
+        assert user_options('ps2', None)['runner'] == 'system'
+
+    def test_selection_only_when_chosen(self) -> None:
+        from batocera_launch.config.options_get import user_options
+
+        _conf()
+        assert 'emulator' not in user_options('ps2', ROM)
+        assert 'core' not in user_options('ps2', ROM)
+
+        _write('systems/ps2/_selection.conf', 'order=pcsx2/pcsx2')
+        options = user_options('ps2', ROM)
+        assert (options['emulator'], options['core']) == ('pcsx2', 'pcsx2')
+
+    def test_switch_off_matches_batocera_settings_get(self) -> None:
+        from batocera_launch.config.options_get import user_options
+
+        _conf(f'{_G}.runner=game', 'ps2.runner=system', 'ps2.other=1', 'ps2.core=other', split=False)
+        _write('systems/ps2/_any.conf', 'tree=1')
+
+        options = user_options('ps2', ROM)
+
+        assert (options['runner'], options['other'], options['core']) == ('game', '1', 'other')
+        assert 'tree' not in options
+
+    def test_keys_and_exit_codes(self, capsys: pytest.CaptureFixture[str]) -> None:
+        from batocera_launch.config.options_get import main
+
+        _conf()
+        _write('systems/ps2/_any.conf', 'runner=wine-tkg', 'empty=')
+
+        main(['--system', 'ps2', '--rom', str(ROM), 'missing', 'runner'])
+        assert capsys.readouterr().out == 'wine-tkg\n'
+
+        for keys in (['missing'], ['empty']):
+            with pytest.raises(SystemExit) as exit_info:
+                main(['--system', 'ps2', *keys])
+            assert exit_info.value.code == 1
+
+        main(['--system', 'ps2'])
+        assert capsys.readouterr().out == 'runner=wine-tkg\n'

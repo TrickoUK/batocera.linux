@@ -22,6 +22,7 @@ batocera-joysticks-hotkeys = "batocera_launch.joysticks_hotkeys:main"
 batocera-guns = "batocera_launch.devices.gun:main"
 batocera-trackballs-spinners = "batocera_launch.devices.trackballspinner:main"
 batocera-keisho-migrate = "batocera_launch.emulators.keisho:main"
+batocera-options-get = "batocera_launch.config.options_get:main"
 
 [project.entry-points."batocera_launch.emulators"]
 lexaloffle = 'batocera_launch.emulators.lexaloffle:Lexaloffle'
