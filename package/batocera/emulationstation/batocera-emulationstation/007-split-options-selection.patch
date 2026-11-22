@@ -1,0 +1,468 @@
+diff -ruN a/es-app/src/FileData.cpp b/es-app/src/FileData.cpp
+--- a/es-app/src/FileData.cpp	2026-11-22 14:18:59.290613220 +0000
++++ b/es-app/src/FileData.cpp	2026-11-22 14:18:59.292387910 +0000
+@@ -115,6 +115,15 @@
+ }
+ 
+ 
++// the game part of getConfigurationName(): the file name without '=' and '#'
++static std::string getSettingsGameName(const std::string& path)
++{
++	std::string gameConf = Utils::FileSystem::getFileName(path);
++	gameConf = Utils::String::replace(gameConf, "=", "");
++	gameConf = Utils::String::replace(gameConf, "#", "");
++	return gameConf;
++}
++
+ const std::string FileData::getConfigurationName()
+ {
+ 	std::string gameConf = Utils::FileSystem::getFileName(getPath());
+@@ -1438,6 +1447,17 @@
+ 
+ const std::string FileData::getCore(bool resolveDefault)
+ {
++	if (SystemConf::getInstance()->isSplitOptions())
++	{
++		auto system = getSourceFileData()->getSystem();
++
++		std::string emulator, core;
++		if (system->getSplitSelection(getSettingsGameName(getPath()), emulator, core))
++			return core;
++
++		return resolveDefault ? system->getCore() : "";
++	}
++
+ #if WIN32 && !_DEBUG
+ 	std::string core = getMetadata(MetaDataId::Core);
+ #else
+@@ -1488,6 +1508,17 @@
+ 
+ const std::string FileData::getEmulator(bool resolveDefault)
+ {
++	if (SystemConf::getInstance()->isSplitOptions())
++	{
++		auto system = getSourceFileData()->getSystem();
++
++		std::string emulator, core;
++		if (system->getSplitSelection(getSettingsGameName(getPath()), emulator, core))
++			return emulator;
++
++		return resolveDefault ? system->getEmulator() : "";
++	}
++
+ #if WIN32 && !_DEBUG
+ 	std::string emulator = getMetadata(MetaDataId::Emulator);
+ #else
+@@ -1839,7 +1870,12 @@
+ 	if (!value.empty() && value != "auto")
+ 		return value;
+ 
+-	value = SystemConf::getInstance()->get(src->getSystem()->getName() + "." + settingName);
++	if (SystemConf::getInstance()->isSplitOptions())
++		// the system level for the emulator/core this game runs with
++		value = SystemConf::getInstance()->getOption(src->getSystem()->getName() + "." + settingName, getEmulator(), getCore());
++	else
++		value = SystemConf::getInstance()->get(src->getSystem()->getName() + "." + settingName);
++
+ 	if (!value.empty() && value != "auto")
+ 		return value;
+ 
+diff -ruN a/es-app/src/guis/GuiMenu.cpp b/es-app/src/guis/GuiMenu.cpp
+--- a/es-app/src/guis/GuiMenu.cpp	2026-11-22 14:18:59.298614303 +0000
++++ b/es-app/src/guis/GuiMenu.cpp	2026-11-22 14:18:59.301928257 +0000
+@@ -2422,7 +2422,8 @@
+ 		return;
+ 	}
+ 
+-	std::string storedValue = SystemConf::getInstance()->get(storageName);
++	// split options: read and save for the emulator/core this menu was built for (fixed per row)
++	std::string storedValue = SystemConf::getInstance()->getOption(storageName, emulator, core);
+ 
+ 	std::string inheritedValue;
+ 	if (!Utils::String::startsWith(storageName, "global."))
+@@ -2456,7 +2457,7 @@
+ 		// Then take the system option
+ 		if (querySystemSetting)
+ 		{
+-			std::string systemStoredValue = SystemConf::getInstance()->get(systemSetting);
++			std::string systemStoredValue = SystemConf::getInstance()->getOption(systemSetting, emulator, core);
+ 			if (!systemStoredValue.empty() && systemStoredValue != "auto" && systemStoredValue != storedValue)
+ 				inheritedValue = systemStoredValue;
+ 		}
+@@ -2472,7 +2473,7 @@
+ 		else
+ 			settings->addWithLabel(pgettext("game_options", feat.name.c_str()), switchComponent);
+ 
+-		settings->addSaveFunc([storageName, switchComponent] { SystemConf::getInstance()->set(storageName, switchComponent->getState() ? "1" : ""); });
++		settings->addSaveFunc([storageName, emulator, core, switchComponent] { SystemConf::getInstance()->setOption(storageName, switchComponent->getState() ? "1" : "", emulator, core); });
+ 		return;
+ 	}
+ 
+@@ -2488,7 +2489,7 @@
+ 		else
+ 			settings->addWithLabel(pgettext("game_options", feat.name.c_str()), switchComponent);
+ 
+-		settings->addSaveFunc([storageName, switchComponent] { SystemConf::getInstance()->set(storageName, switchComponent->getAutoState() ? "" : (switchComponent->getState() ? "1" : "0")); });
++		settings->addSaveFunc([storageName, emulator, core, switchComponent] { SystemConf::getInstance()->setOption(storageName, switchComponent->getAutoState() ? "" : (switchComponent->getState() ? "1" : "0"), emulator, core); });
+ 		return;
+ 	}
+ 
+@@ -2502,7 +2503,7 @@
+ 		else
+ 			settings->addWithLabel(pgettext("game_options", feat.name.c_str()), switchComponent);
+ 
+-		settings->addSaveFunc([storageName, switchComponent] { SystemConf::getInstance()->set(storageName, switchComponent->getState() ? "" : "0"); });
++		settings->addSaveFunc([storageName, emulator, core, switchComponent] { SystemConf::getInstance()->setOption(storageName, switchComponent->getState() ? "" : "0", emulator, core); });
+ 		return;
+ 	}
+ 
+@@ -2516,7 +2517,7 @@
+ 		else
+ 			settings->addWithLabel(pgettext("game_options", feat.name.c_str()), switchComponent);
+ 
+-		settings->addSaveFunc([storageName, switchComponent] { SystemConf::getInstance()->set(storageName, switchComponent->getState() ? "" : "1"); });
++		settings->addSaveFunc([storageName, emulator, core, switchComponent] { SystemConf::getInstance()->setOption(storageName, switchComponent->getState() ? "" : "1", emulator, core); });
+ 		return;
+ 	}
+ 
+@@ -2548,7 +2549,7 @@
+ 		else
+ 			settings->addWithLabel(pgettext("game_options", feat.name.c_str()), sliderComponent);
+ 
+-		settings->addSaveFunc([storageName, sliderComponent] { SystemConf::getInstance()->set(storageName, std::to_string(sliderComponent->getValue())); });
++		settings->addSaveFunc([storageName, emulator, core, sliderComponent] { SystemConf::getInstance()->setOption(storageName, std::to_string(sliderComponent->getValue()), emulator, core); });
+ 		return;
+ 	}
+ 
+@@ -2586,18 +2587,18 @@
+ 			settings->addWithLabel(pgettext("game_options", feat.name.c_str()), sliderComponent);
+ 
+ 		// Save the slider value
+-		settings->addSaveFunc([storageName, sliderComponent] {
++		settings->addSaveFunc([storageName, emulator, core, sliderComponent] {
+ 			float value = sliderComponent->getValue();
+ 
+ 			// If the value is AUTO, save an empty string
+ 			if (sliderComponent->getAuto())
+ 			{
+-				SystemConf::getInstance()->set(storageName, "");
++				SystemConf::getInstance()->setOption(storageName, "", emulator, core);
+ 			}
+ 			else
+ 			{
+ 				// Save the actual slider value
+-				SystemConf::getInstance()->set(storageName, std::to_string(value));
++				SystemConf::getInstance()->setOption(storageName, std::to_string(value), emulator, core);
+ 			}
+ 			});
+ 
+@@ -2720,7 +2721,7 @@
+ 	else
+ 		settings->addWithLabel(pgettext("game_options", feat.name.c_str()), item);
+ 
+-	settings->addSaveFunc([item, storageName] { SystemConf::getInstance()->set(storageName, item->getSelected()); });
++	settings->addSaveFunc([item, storageName, emulator, core] { SystemConf::getInstance()->setOption(storageName, item->getSelected(), emulator, core); });
+ }
+ 
+ static bool hasGlobalFeature(const std::string& name)
+@@ -5041,7 +5042,19 @@
+ 			if (values.size() > 1)
+ 				newCore = values[1];
+ 
+-			if (fileData != nullptr)
++			if (SystemConf::getInstance()->isSplitOptions())
++			{
++				// a single synced choice per game, the ordered preference list per system
++				std::string gameName;
++				if (fileData != nullptr)
++				{
++					gameName = Utils::FileSystem::getFileName(fileData->getPath());
++					gameName = Utils::String::replace(Utils::String::replace(gameName, "=", ""), "#", "");
++				}
++
++				systemData->setSplitSelection(gameName, emulChoice->getSelected());
++			}
++			else if (fileData != nullptr)
+ 			{
+ 				fileData->setEmulator(newEmul);
+ 				fileData->setCore(newCore);
+diff -ruN a/es-app/src/SystemData.cpp b/es-app/src/SystemData.cpp
+--- a/es-app/src/SystemData.cpp	2026-11-22 14:18:59.280257292 +0000
++++ b/es-app/src/SystemData.cpp	2026-11-22 14:18:59.283084886 +0000
+@@ -879,9 +879,12 @@
+ }
+ 
+ //creates systems from information located in a config file
++static void registerSplitOptionsRouter();
++
+ bool SystemData::loadConfig(Window* window)
+ {
+ 	deleteSystems();
++	registerSplitOptionsRouter();
+ 	ThemeData::setDefaultTheme(nullptr);
+ 	UIModeController::getInstance(); // Init UIModeController before loading systems
+ 
+@@ -1875,6 +1878,15 @@
+ 
+ std::string SystemData::getEmulator(bool resolveDefault)
+ {
++	if (SystemConf::getInstance()->isSplitOptions())
++	{
++		std::string emulator, core;
++		if (getSplitSelection("", emulator, core))
++			return emulator;
++
++		return resolveDefault ? getDefaultEmulator() : "";
++	}
++
+ #if WIN32 && !_DEBUG
+ 	std::string emulator = Settings::getInstance()->getString(getName() + ".emulator");
+ #else
+@@ -1893,6 +1905,15 @@
+ 
+ std::string SystemData::getCore(bool resolveDefault)
+ {
++	if (SystemConf::getInstance()->isSplitOptions())
++	{
++		std::string emulator, core;
++		if (getSplitSelection("", emulator, core))
++			return core;
++
++		return resolveDefault ? getDefaultCore(getDefaultEmulator()) : "";
++	}
++
+ #if WIN32 && !_DEBUG
+ 	std::string core = Settings::getInstance()->getString(getName() + ".core");
+ #else
+@@ -1920,6 +1941,214 @@
+ }
+ 
+ 
++//
++// system.options.split=1: emulator/core selection, the same algorithm as batocera-launch
++// (batocera_launch.config.config.resolve_selection(), whose docstring is the spec):
++//   game level:   batocera.conf <sys>["<game>"].emulator/.core, then games/<sys>/<game>/_selection.conf emulator=
++//   system level: batocera.conf <sys>.emulator/.core, then systems/<sys>/_selection.conf order= (auto stops it)
++// A pin value ''/auto/default is unset; a core alone pairs with the default emulator; an emulator
++// alone gets its default core. Unavailable entries are skipped, never removed.
++// ES never read folder rules (<sys>.folder["..."]) and still doesn't; the launcher does.
++//
++
++static bool isUnsetSelectionValue(const std::string& value)
++{
++	return value.empty() || value == "auto" || value == "default";
++}
++
++static bool isValidSelectionName(const std::string& name)
++{
++	return !name.empty() && name != "." && name != ".." && name.find('/') == std::string::npos;
++}
++
++static bool parseSelectionEntry(const std::string& entry, std::string& emulator, std::string& core)
++{
++	return SystemConf::parseSelectionEntry(entry, emulator, core);
++}
++
++bool SystemData::isSelectionAvailable(std::string& emulator, std::string& core)
++{
++	for (auto& emul : mEmulators)
++	{
++		if (emul.name != emulator)
++			continue;
++
++		if (core.empty())
++		{
++			core = getDefaultCore(emulator);
++			return true;
++		}
++
++		if (emul.cores.size() == 0)
++			return true;
++
++		for (auto& cr : emul.cores)
++			if (cr.name == core)
++				return true;
++
++		return false;
++	}
++
++	return false;
++}
++
++bool SystemData::getSplitSelection(const std::string& gameName, std::string& emulator, std::string& core)
++{
++	auto conf = SystemConf::getInstance();
++
++	auto tryCandidate = [this, &emulator, &core](std::string emul, std::string cr, const char* source)
++	{
++		if (isSelectionAvailable(emul, cr))
++		{
++			emulator = emul;
++			core = cr;
++			return true;
++		}
++
++		LOG(LogDebug) << getName() << ": " << emul << "/" << cr << " (" << source << ") is not available here, skipping it";
++		return false;
++	};
++
++	auto tryPin = [this, conf, &tryCandidate](const std::string& prefix, const char* source)
++	{
++		std::string emul = conf->get(prefix + ".emulator");
++		std::string cr = conf->get(prefix + ".core");
++		if (isUnsetSelectionValue(emul))
++			emul = "";
++		if (isUnsetSelectionValue(cr))
++			cr = "";
++
++		if (emul.empty() && cr.empty())
++			return false;
++
++		if (emul.empty())
++			emul = getDefaultEmulator();
++
++		if (!isValidSelectionName(emul) || (!cr.empty() && !isValidSelectionName(cr)))
++			return false;
++
++		return tryCandidate(emul, cr, source);
++	};
++
++	std::string emul, cr;
++
++	if (!gameName.empty())
++	{
++		if (tryPin(getName() + "[\"" + gameName + "\"]", "batocera.conf game setting"))
++			return true;
++
++		std::string choice = conf->getOptionsFileValue(conf->getGameOptionsPath(getName(), gameName, "_selection.conf"), "emulator");
++		if (parseSelectionEntry(choice, emul, cr) && tryCandidate(emul, cr, "game _selection.conf"))
++			return true;
++
++		return false;
++	}
++
++	if (tryPin(getName(), "batocera.conf system setting"))
++		return true;
++
++	std::string order = conf->getOptionsFileValue(conf->getSystemOptionsPath(getName(), "_selection.conf"), "order");
++	for (auto& word : SystemConf::splitSelectionOrder(order))
++	{
++		if (word == "auto")
++			break;
++
++		if (parseSelectionEntry(word, emul, cr) && tryCandidate(emul, cr, "system _selection.conf"))
++			return true;
++	}
++
++	return false;
++}
++
++void SystemData::setSplitSelection(const std::string& gameName, const std::string& value)
++{
++	auto conf = SystemConf::getInstance();
++
++	std::string emulator, core;
++	bool isAuto = !parseSelectionEntry(value, emulator, core);
++
++	std::string prefix = gameName.empty() ? getName() : getName() + "[\"" + gameName + "\"]";
++
++	// a batocera.conf pin is local to this box: keep editing it there, AUTO removes it
++	bool hasPin = conf->hasLocal(prefix + ".emulator") || conf->hasLocal(prefix + ".core");
++	if (hasPin)
++	{
++		conf->set(prefix + ".emulator", isAuto ? "" : emulator);
++		conf->set(prefix + ".core", isAuto ? "" : core);
++
++		if (!isAuto)
++			return;
++	}
++
++	if (!gameName.empty())
++	{
++		// per game: one value; AUTO deletes the game's _selection.conf (the game follows the system)
++		std::string path = conf->getGameOptionsPath(getName(), gameName, "_selection.conf");
++		conf->setOptionsFileValue(path, "emulator", isAuto ? "" : (core.empty() ? emulator : emulator + "/" + core));
++		return;
++	}
++
++	// system: the ordered list, reordered so only entries this box could run lose priority
++	std::string path = conf->getSystemOptionsPath(getName(), "_selection.conf");
++	std::string picked = isAuto ? "auto" : (core.empty() ? emulator : emulator + "/" + core);
++
++	std::string order = SystemConf::reorderSelection(conf->getOptionsFileValue(path, "order"), picked, [this](const std::string& entry)
++	{
++		std::string emul, cr;
++		return parseSelectionEntry(entry, emul, cr) && isSelectionAvailable(emul, cr);
++	});
++
++	conf->setOptionsFileValue(path, "order", order);
++}
++
++class SplitOptionsRouter : public ISystemConfOptionsRouter
++{
++public:
++	bool isSystemName(const std::string& name) override
++	{
++		if (name == "global" || name == "system" || name == "kodi")
++			return false;
++
++		auto system = SystemData::getSystem(name);
++		return system != nullptr && !system->isCollection() && system->getName() == name;
++	}
++
++	void getRunningCore(const std::string& systemName, const std::string& gameName, std::string& emulator, std::string& core) override
++	{
++		emulator = core = "";
++
++		auto system = SystemData::getSystem(systemName);
++		if (system == nullptr)
++			return;
++
++		if (!gameName.empty() && system->getSplitSelection(gameName, emulator, core))
++			return;
++
++		emulator = system->getEmulator(true);
++		core = system->getCore(true);
++	}
++
++	bool isCoreSpecificOption(const std::string& systemName, const std::string& emulator, const std::string& core, const std::string& option) override
++	{
++		auto system = SystemData::getSystem(systemName);
++		if (system == nullptr)
++			return false;
++
++		// shared and global features mean the same for every core: _any.conf
++		if (CustomFeatures::SharedFeatures.hasFeature(option) || CustomFeatures::GlobalFeatures.hasFeature(option))
++			return false;
++
++		return system->getCustomFeatures(emulator, core).hasFeature(option);
++	}
++};
++
++static SplitOptionsRouter sSplitOptionsRouter;
++
++static void registerSplitOptionsRouter()
++{
++	SystemConf::getInstance()->setOptionsRouter(&sSplitOptionsRouter);
++}
++
+ std::string SystemData::getDefaultEmulator()
+ {
+ 	// Seeking default="true" attribute
+diff -ruN a/es-app/src/SystemData.h b/es-app/src/SystemData.h
+--- a/es-app/src/SystemData.h	2026-11-22 14:18:59.270860623 +0000
++++ b/es-app/src/SystemData.h	2026-11-22 14:18:59.272559412 +0000
+@@ -198,6 +198,13 @@
+ 	std::string getDefaultEmulator();
+ 	std::string getDefaultCore(const std::string emulatorName = "");
+ 
++	// system.options.split=1: the emulator/core chosen at one level (gameName empty: the system)
++	// that this image can run, resolved the same way as batocera-launch; false: AUTO at that level
++	bool getSplitSelection(const std::string& gameName, std::string& emulator, std::string& core);
++	// what picking a value ("emulator/core", "emulator" or "" for AUTO) in the selector writes
++	void setSplitSelection(const std::string& gameName, const std::string& value);
++	bool isSelectionAvailable(std::string& emulator, std::string& core);
++
+ 	std::string getLaunchCommand(const std::string emulatorName, const std::string coreName);
+ 	std::vector<std::string> getCoreNames(std::string emulatorName);
+ 

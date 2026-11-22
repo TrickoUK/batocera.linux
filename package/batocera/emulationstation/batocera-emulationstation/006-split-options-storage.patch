@@ -1,0 +1,612 @@
+diff -ruN a/es-core/src/SystemConf.cpp b/es-core/src/SystemConf.cpp
+--- a/es-core/src/SystemConf.cpp	2026-11-22 14:18:59.253921124 +0000
++++ b/es-core/src/SystemConf.cpp	2026-11-22 14:18:59.256058291 +0000
+@@ -12,6 +12,11 @@
+ #include <string>
+ #include <iostream>
+ #include <SDL_timer.h>
++#include <sys/stat.h>
++#include <unistd.h>
++#include <cstdio>
++#include <cerrno>
++#include <algorithm>
+ 
+ static std::string mapSettingsName(const std::string& name)
+ {
+@@ -48,12 +53,25 @@
+ 
+ SystemConf::SystemConf() 
+ {
++	mSplitOptions = false;
++	mOptionsRouter = nullptr;
++
+ 	mSystemConfFile = Paths::getSystemConfFilePath();
+ 	if (mSystemConfFile.empty())
+ 		return;
+ 	
+ 	mSystemConfFileTmp = mSystemConfFile + ".tmp";
+ 	loadSystemConf();	
++
++	// read once at startup: switching needs an ES restart
++	std::string split = Utils::String::toLower(Utils::String::trim(get("system.options.split")));
++	mSplitOptions = (split == "1" || split == "true" || split == "on" || split == "enabled");
++	mOptionsRoot = Utils::FileSystem::combine(Utils::FileSystem::getParent(mSystemConfFile), "options");
++
++	if (mSplitOptions)
++	{
++		LOG(LogInfo) << "SystemConf: split options storage enabled in " << mOptionsRoot;
++	}
+ }
+ 
+ SystemConf *SystemConf::getInstance() 
+@@ -104,8 +122,10 @@
+ 	if (mSystemConfFile.empty())
+ 		return Settings::getInstance()->saveFile();	
+ 
++	bool optionsSaved = saveOptionsFiles();
++
+ 	if (changedConf.empty())
+-		return false;
++		return optionsSaved;
+ 
+ 	std::ifstream filein(mSystemConfFile); //File to read from
+ 
+@@ -213,6 +233,14 @@
+ 	if (mSystemConfFile.empty())
+ 		return Settings::getInstance()->getString(mapSettingsName(name));
+ 	
++	if (mSplitOptions)
++	{
++		std::string system, gameName, option;
++		auto scope = parseOptionName(name, system, gameName, option);
++		if (scope != OptionScope::None && !hasLocal(name))
++			return getRoutedOption(scope, system, gameName, option, "", "");
++	}
++
+ 	auto it = confMap.find(name);
+ 	if (it != confMap.cend())
+ 		return it->second;
+@@ -238,6 +266,14 @@
+ 	if (mSystemConfFile.empty())
+ 		return Settings::getInstance()->setString(mapSettingsName(name), value == "auto" ? "" : value);
+ 
++	if (mSplitOptions)
++	{
++		std::string system, gameName, option;
++		auto scope = parseOptionName(name, system, gameName, option);
++		if (scope != OptionScope::None)
++			return setRoutedOption(name, scope, system, gameName, option, value, "", "");
++	}
++
+ 	if (confMap.count(name) == 0 || confMap[name] != value)
+ 	{
+ 		confMap[name] = value;
+@@ -276,4 +312,442 @@
+ bool SystemConf::getIncrementalSaveStatesUseCurrentSlot()
+ {
+ 	return SystemConf::getInstance()->get("global.incrementalsavestates") == "2";
+-}
+\ No newline at end of file
++}
++
++//
++// Split options storage (system.options.split=1), the same layout batocera-launch reads
++// (batocera_common.options_tree):
++//
++//   systems/<system>/{_any.conf,<emulator>.<core>.conf,_selection.conf}
++//   games/<system>/<rom settings name>/{_any.conf,<emulator>.<core>.conf,_selection.conf}
++//
++// Only exact computed names are opened. Files are written to a dotfile temp in the same folder,
++// then renamed; unchanged content is not rewritten; a file that ends up empty is deleted, and so
++// is its folder when that leaves it empty. A batocera.conf line for the same key is a local
++// (this box only) override and wins.
++//
++
++static bool isValidOptionsName(const std::string& name)
++{
++	return !name.empty() && name != "." && name != ".." && name.find('/') == std::string::npos && name.find('\0') == std::string::npos;
++}
++
++static long long getFileMTime(const std::string& path)
++{
++	struct stat st;
++	if (stat(path.c_str(), &st) != 0 || !S_ISREG(st.st_mode))
++		return 0;
++
++	return (long long)st.st_mtim.tv_sec * 1000000000LL + st.st_mtim.tv_nsec;
++}
++
++static bool createDirectories(const std::string& path)
++{
++	if (path.empty())
++		return false;
++
++	struct stat st;
++	if (stat(path.c_str(), &st) == 0)
++		return S_ISDIR(st.st_mode);
++
++	std::string parent = Utils::FileSystem::getParent(path);
++	if (!parent.empty() && parent != path)
++		createDirectories(parent);
++
++	return mkdir(path.c_str(), 0755) == 0 || errno == EEXIST;
++}
++
++static std::string formatOptionsFile(const std::map<std::string, std::string>& values)
++{
++	std::string content;
++	for (auto& kv : values)
++		content += kv.first + "=" + kv.second + "\n";
++
++	return content;
++}
++
++std::string SystemConf::getOptionsCoreFileName(const std::string& emulator, const std::string& core)
++{
++	if (!isValidOptionsName(emulator) || !isValidOptionsName(core))
++		return "";
++
++	return emulator + "." + core + ".conf";
++}
++
++std::string SystemConf::getSystemOptionsPath(const std::string& system, const std::string& fileName)
++{
++	if (mOptionsRoot.empty() || !isValidOptionsName(system) || !isValidOptionsName(fileName))
++		return "";
++
++	return mOptionsRoot + "/systems/" + system + "/" + fileName;
++}
++
++std::string SystemConf::getGameOptionsPath(const std::string& system, const std::string& gameName, const std::string& fileName)
++{
++	if (mOptionsRoot.empty() || !isValidOptionsName(system) || !isValidOptionsName(gameName) || !isValidOptionsName(fileName))
++		return "";
++
++	return mOptionsRoot + "/games/" + system + "/" + gameName + "/" + fileName;
++}
++
++SystemConf::OptionScope SystemConf::parseOptionName(const std::string& name, std::string& system, std::string& gameName, std::string& option)
++{
++	if (!mSplitOptions || mOptionsRouter == nullptr)
++		return OptionScope::None;
++
++	OptionScope scope;
++
++	auto gameStart = name.find("[\"");
++	if (gameStart != std::string::npos)
++	{
++		// <system>["<game>"].<option>; option names never contain "]
++		auto gameEnd = name.rfind("\"].");
++		if (gameStart == 0 || gameEnd == std::string::npos || gameEnd < gameStart + 2)
++			return OptionScope::None;
++
++		system = name.substr(0, gameStart);
++		gameName = name.substr(gameStart + 2, gameEnd - gameStart - 2);
++		option = name.substr(gameEnd + 3);
++
++		// <system>.folder["..."].<option> rules stay in batocera.conf
++		if (system.find('.') != std::string::npos || !isValidOptionsName(gameName))
++			return OptionScope::None;
++
++		scope = OptionScope::Game;
++	}
++	else
++	{
++		auto dot = name.find('.');
++		if (dot == std::string::npos || dot == 0)
++			return OptionScope::None;
++
++		system = name.substr(0, dot);
++		gameName = "";
++		option = name.substr(dot + 1);
++		scope = OptionScope::System;
++	}
++
++	// the emulator/core selection is resolved by es-app (_selection.conf), not stored as an option
++	if (option.empty() || option == "emulator" || option == "core")
++		return OptionScope::None;
++
++	if (!mOptionsRouter->isSystemName(system))
++		return OptionScope::None;
++
++	return scope;
++}
++
++SystemConf::OptionsFile& SystemConf::getOptionsFile(const std::string& path)
++{
++	auto& file = mOptionsFiles[path];
++
++	unsigned int now = SDL_GetTicks();
++	if (file.loaded && (file.dirty || now - file.lastCheck < 2000))
++		return file;
++
++	file.lastCheck = now;
++
++	long long mtime = getFileMTime(path);
++	if (file.loaded && mtime == file.mtime)
++		return file;
++
++	// first read, or the file changed on disk (another box synced it)
++	file.values.clear();
++	file.mtime = mtime;
++	file.loaded = true;
++
++	if (mtime == 0)
++		return file;
++
++	std::ifstream in(path);
++	if (!in.is_open())
++	{
++		LOG(LogWarning) << "SystemConf: cannot read " << path;
++		return file;
++	}
++
++	std::string line;
++	int number = 0;
++	while (std::getline(in, line))
++	{
++		number++;
++
++		std::string trimmed = Utils::String::trim(line);
++		if (trimmed.empty() || trimmed[0] == '#' || trimmed[0] == ';')
++			continue;
++
++		auto idx = trimmed.find('=');
++		std::string key = idx == std::string::npos ? "" : Utils::String::trim(trimmed.substr(0, idx));
++		if (key.empty() || key.find_first_of(" \t") != std::string::npos)
++		{
++			LOG(LogWarning) << "SystemConf: " << path << ":" << number << ": malformed line ignored";
++			continue;
++		}
++
++		file.values[key] = Utils::String::trim(trimmed.substr(idx + 1));
++	}
++
++	return file;
++}
++
++std::string SystemConf::getOptionsFileValue(const std::string& path, const std::string& key)
++{
++	if (path.empty())
++		return "";
++
++	auto& file = getOptionsFile(path);
++	auto it = file.values.find(key);
++	if (it == file.values.cend())
++		return "";
++
++	return it->second;
++}
++
++void SystemConf::setOptionsFileValue(const std::string& path, const std::string& key, const std::string& value)
++{
++	if (path.empty())
++		return;
++
++	auto& file = getOptionsFile(path);
++	auto it = file.values.find(key);
++
++	if (value.empty())
++	{
++		if (it != file.values.cend())
++		{
++			file.values.erase(it);
++			file.dirty = true;
++		}
++	}
++	else if (it == file.values.cend() || it->second != value)
++	{
++		file.values[key] = value;
++		file.dirty = true;
++	}
++}
++
++bool SystemConf::saveOptionsFiles()
++{
++	bool changed = false;
++
++	for (auto& it : mOptionsFiles)
++	{
++		const std::string& path = it.first;
++		auto& file = it.second;
++		if (!file.dirty)
++			continue;
++
++		file.dirty = false;
++
++		if (file.values.empty())
++		{
++			if (unlink(path.c_str()) == 0)
++			{
++				LOG(LogInfo) << "SystemConf: removed " << path;
++				rmdir(Utils::FileSystem::getParent(path).c_str()); // only succeeds if that left it empty
++				changed = true;
++			}
++
++			file.mtime = 0;
++			continue;
++		}
++
++		std::string content = formatOptionsFile(file.values);
++		if (getFileMTime(path) != 0 && Utils::FileSystem::readAllText(path) == content)
++			continue;
++
++		std::string dir = Utils::FileSystem::getParent(path);
++		if (!createDirectories(dir))
++		{
++			LOG(LogError) << "SystemConf: cannot create " << dir;
++			continue;
++		}
++
++		std::string tmp = dir + "/." + Utils::FileSystem::getFileName(path) + ".tmp-" + std::to_string(getpid());
++
++		FILE* fp = fopen(tmp.c_str(), "wb");
++		if (fp == nullptr)
++		{
++			LOG(LogError) << "SystemConf: cannot write " << tmp;
++			continue;
++		}
++
++		bool ok = fwrite(content.data(), 1, content.size(), fp) == content.size();
++		ok = fflush(fp) == 0 && ok;
++		ok = fsync(fileno(fp)) == 0 && ok;
++		ok = fclose(fp) == 0 && ok;
++
++		if (!ok || rename(tmp.c_str(), path.c_str()) != 0)
++		{
++			LOG(LogError) << "SystemConf: cannot save " << path;
++			unlink(tmp.c_str());
++			continue;
++		}
++
++		file.mtime = getFileMTime(path);
++		changed = true;
++	}
++
++	return changed;
++}
++
++std::string SystemConf::getRoutedOption(OptionScope scope, const std::string& system, const std::string& gameName, const std::string& option, std::string emulator, std::string core)
++{
++	if (emulator.empty())
++		mOptionsRouter->getRunningCore(system, scope == OptionScope::Game ? gameName : "", emulator, core);
++
++	std::string coreFile = getOptionsCoreFileName(emulator, core);
++	std::vector<std::string> fileNames = { coreFile, "_any.conf" };
++
++	for (auto& fileName : fileNames)
++	{
++		if (fileName.empty())
++			continue;
++
++		std::string path = scope == OptionScope::Game ? getGameOptionsPath(system, gameName, fileName) : getSystemOptionsPath(system, fileName);
++		std::string value = getOptionsFileValue(path, option);
++		if (!value.empty())
++			return value;
++	}
++
++	return "";
++}
++
++bool SystemConf::setRoutedOption(const std::string& name, OptionScope scope, const std::string& system, const std::string& gameName, const std::string& option, const std::string& value, std::string emulator, std::string core)
++{
++	bool unset = value.empty() || value == "auto";
++
++	// a batocera.conf line is a local override: keep editing it there
++	if (hasLocal(name))
++	{
++		auto local = confMap.find(name);
++		if (local->second != value)
++		{
++			local->second = value;
++			changedConf.insert(name);
++		}
++
++		if (!unset)
++			return true;
++	}
++
++	if (emulator.empty())
++		mOptionsRouter->getRunningCore(system, scope == OptionScope::Game ? gameName : "", emulator, core);
++
++	std::string coreFile = getOptionsCoreFileName(emulator, core);
++
++	std::string anyPath = scope == OptionScope::Game ? getGameOptionsPath(system, gameName, "_any.conf") : getSystemOptionsPath(system, "_any.conf");
++	std::string corePath;
++	if (!coreFile.empty())
++		corePath = scope == OptionScope::Game ? getGameOptionsPath(system, gameName, coreFile) : getSystemOptionsPath(system, coreFile);
++
++	if (unset)
++	{
++		// AUTO: no value left at this level for the core that runs
++		setOptionsFileValue(corePath, option, "");
++		setOptionsFileValue(anyPath, option, "");
++		return true;
++	}
++
++	if (!corePath.empty() && mOptionsRouter->isCoreSpecificOption(system, emulator, core, option))
++		setOptionsFileValue(corePath, option, value);
++	else
++	{
++		setOptionsFileValue(anyPath, option, value);
++		// don't leave a value in this core's file that would hide the shared one
++		setOptionsFileValue(corePath, option, "");
++	}
++
++	return true;
++}
++
++std::string SystemConf::getOption(const std::string& name, const std::string& emulator, const std::string& core)
++{
++	if (mSplitOptions && !mSystemConfFile.empty())
++	{
++		std::string system, gameName, option;
++		auto scope = parseOptionName(name, system, gameName, option);
++		if (scope != OptionScope::None && !hasLocal(name))
++			return getRoutedOption(scope, system, gameName, option, emulator, core);
++	}
++
++	return get(name);
++}
++
++bool SystemConf::setOption(const std::string& name, const std::string& value, const std::string& emulator, const std::string& core)
++{
++	if (mSplitOptions && !mSystemConfFile.empty())
++	{
++		std::string system, gameName, option;
++		auto scope = parseOptionName(name, system, gameName, option);
++		if (scope != OptionScope::None)
++			return setRoutedOption(name, scope, system, gameName, option, value, emulator, core);
++	}
++
++	return set(name, value);
++}
++
++bool SystemConf::parseSelectionEntry(const std::string& entry, std::string& emulator, std::string& core)
++{
++	std::string value = Utils::String::trim(entry);
++	if (value.empty() || value == "auto")
++		return false;
++
++	auto slash = value.find('/');
++	emulator = Utils::String::trim(value.substr(0, slash));
++	core = slash == std::string::npos ? "" : Utils::String::trim(value.substr(slash + 1));
++
++	return isValidOptionsName(emulator) && (core.empty() || isValidOptionsName(core));
++}
++
++std::vector<std::string> SystemConf::splitSelectionOrder(const std::string& value)
++{
++	std::vector<std::string> words;
++	for (auto word : Utils::String::splitAny(value, " \t"))
++		if (!word.empty())
++			words.push_back(word);
++
++	return words;
++}
++
++std::string SystemConf::reorderSelection(const std::string& order, const std::string& picked, const std::function<bool(const std::string&)>& isAvailable)
++{
++	// new order = [entries before the pick that are NOT available here] + [pick] + [the rest, minus the pick]
++	auto entries = splitSelectionOrder(order);
++
++	size_t pickedIndex = entries.size(); // not listed (auto is implied at the end)
++	for (size_t i = 0; i < entries.size(); i++)
++	{
++		if (entries[i] == picked)
++		{
++			pickedIndex = i;
++			break;
++		}
++	}
++
++	std::vector<std::string> result;
++	std::vector<bool> used(entries.size(), false);
++
++	for (size_t i = 0; i < pickedIndex; i++)
++	{
++		if (entries[i] != "auto" && !isAvailable(entries[i]))
++		{
++			result.push_back(entries[i]);
++			used[i] = true;
++		}
++	}
++
++	result.push_back(picked);
++
++	for (size_t i = 0; i < entries.size(); i++)
++		if (!used[i] && std::find(result.cbegin(), result.cend(), entries[i]) == result.cend())
++			result.push_back(entries[i]);
++
++	if (std::find(result.cbegin(), result.cend(), "auto") == result.cend())
++		result.push_back("auto");
++
++	if (result.size() == 1)
++		return "";
++
++	return Utils::String::join(result, " ");
++}
+diff -ruN a/es-core/src/SystemConf.h b/es-core/src/SystemConf.h
+--- a/es-core/src/SystemConf.h	2026-11-22 14:18:59.243288340 +0000
++++ b/es-core/src/SystemConf.h	2026-11-22 14:18:59.245679641 +0000
+@@ -6,6 +6,22 @@
+ #include <map>
+ #include <set>
+ #include <vector>
++#include <functional>
++
++// system.options.split=1: per-system/per-game options live in /userdata/system/options
++// (see batocera_common.options_tree in batocera-launch). es-app tells SystemConf which names are
++// systems, which emulator/core runs, and whether an option is specific to that core.
++class ISystemConfOptionsRouter
++{
++public:
++	virtual ~ISystemConfOptionsRouter() { }
++
++	virtual bool isSystemName(const std::string& name) = 0;
++	// the emulator/core that runs for a system, or for one game of it (gameName = settings name, without the system)
++	virtual void getRunningCore(const std::string& system, const std::string& gameName, std::string& emulator, std::string& core) = 0;
++	// custom (core-specific) option: saved to <emulator>.<core>.conf, otherwise to _any.conf
++	virtual bool isCoreSpecificOption(const std::string& system, const std::string& emulator, const std::string& core, const std::string& option) = 0;
++};
+ 
+ class SystemConf 
+ {
+@@ -25,7 +41,57 @@
+ 	bool getBool(const std::string &name, bool defaultValue = false);
+ 	bool setBool(const std::string &name, bool value);
+ 
++	// split options storage
++	bool isSplitOptions() { return mSplitOptions; }
++	void setOptionsRouter(ISystemConfOptionsRouter* router) { mOptionsRouter = router; }
++
++	// a per-system/per-game option for a given emulator/core (empty: the one that runs)
++	std::string getOption(const std::string& name, const std::string& emulator, const std::string& core);
++	bool setOption(const std::string& name, const std::string& value, const std::string& emulator, const std::string& core);
++
++	static std::string getOptionsCoreFileName(const std::string& emulator, const std::string& core);
++	std::string getSystemOptionsPath(const std::string& system, const std::string& fileName);
++	std::string getGameOptionsPath(const std::string& system, const std::string& gameName, const std::string& fileName);
++
++	// raw access to one options file (exact path, as returned above)
++	std::string getOptionsFileValue(const std::string& path, const std::string& key);
++	void setOptionsFileValue(const std::string& path, const std::string& key, const std::string& value);
++
++	// _selection.conf helpers: "emulator/core" or "emulator" entries; false for auto, empty or bad
++	static bool parseSelectionEntry(const std::string& entry, std::string& emulator, std::string& core);
++	static std::vector<std::string> splitSelectionOrder(const std::string& value);
++	// the order= after picking `picked` ("auto" for AUTO) on a box where isAvailable(entry) tells what runs;
++	// "" when the list is only "auto" (no file needed)
++	static std::string reorderSelection(const std::string& order, const std::string& picked, const std::function<bool(const std::string&)>& isAvailable);
++
++	// the local (batocera.conf) value only, with no options file lookup
++	bool hasLocal(const std::string& name) { auto it = confMap.find(name); return it != confMap.cend() && !it->second.empty() && it->second != "auto"; }
++
+ private:
++	struct OptionsFile
++	{
++		OptionsFile() : loaded(false), dirty(false), mtime(0), lastCheck(0) { }
++
++		std::map<std::string, std::string> values;
++		bool loaded;
++		bool dirty;
++		long long mtime;
++		unsigned int lastCheck;
++	};
++
++	enum class OptionScope { None, System, Game };
++
++	OptionScope parseOptionName(const std::string& name, std::string& system, std::string& gameName, std::string& option);
++	OptionsFile& getOptionsFile(const std::string& path);
++	bool saveOptionsFiles();
++	std::string getRoutedOption(OptionScope scope, const std::string& system, const std::string& gameName, const std::string& option, std::string emulator, std::string core);
++	bool setRoutedOption(const std::string& name, OptionScope scope, const std::string& system, const std::string& gameName, const std::string& option, const std::string& value, std::string emulator, std::string core);
++
++	bool mSplitOptions;
++	std::string mOptionsRoot;
++	ISystemConfOptionsRouter* mOptionsRouter;
++	std::map<std::string, OptionsFile> mOptionsFiles;
++
+ 	SystemConf();
+ 	static SystemConf* sInstance;
+ 
