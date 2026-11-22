@@ -89,9 +89,22 @@ _GUN_MBTN_KEYS: Final = (
 )
 
 
+def _ir_value(value: str, /) -> str:
+    """A gamesdb calibration as the core lists it: '14.70' is '14.7', '15.0' is '15'."""
+    try:
+        return f'{float(value):g}'
+    except ValueError:
+        return value
+
+
 @cached_dataclass
 class Dolphin(Core):
     gun_mapping: ClassVar = {'default': {'device': 769, 'p1': 0, 'p2': 1, 'p3': 2, 'p4': 3}}
+
+    # batocera's "dolphin" core is ParaLLEl GX1 (libretro/parallel-gx1)
+    @cached_property
+    def library_prefix(self) -> str:
+        return 'parallel_gx1'
 
     @cached_property
     def player1_device_type(self) -> str | None:
@@ -131,17 +144,15 @@ class Dolphin(Core):
         # Shader Compilation Mode
         core_options.set_from_config('dolphin_shader_compilation_mode', 'wii_shader_mode', default='0')
 
-        # OSD
-        core_options.set_from_config('dolphin_osd_enabled', 'wii_osd', default='enabled')
-
         # Light gun
         core_options.set('dolphin_ir_mode', '3' if self.config.use_guns and self.guns else '1')
 
     def set_gun_core_options(self, core_options: LibretroConfig, /) -> None:
         # Dolphin IR calibration from metadata
-        core_options.set('dolphin_ir_offset', self.metadata.get('gun_vertical_offset', '10'))
-        core_options.set('dolphin_ir_yaw', self.metadata.get('gun_yaw', '25'))
-        core_options.set('dolphin_ir_pitch', self.metadata.get('gun_pitch', '20'))
+        # (RetroArch drops a value the core does not list: see 002-lightgun-support)
+        core_options.set('dolphin_ir_offset', _ir_value(self.metadata.get('gun_vertical_offset', '10')))
+        core_options.set('dolphin_ir_yaw', _ir_value(self.metadata.get('gun_yaw', '25')))
+        core_options.set('dolphin_ir_pitch', _ir_value(self.metadata.get('gun_pitch', '20')))
 
     def set_gun_config_for_player(self, custom_config: LibretroConfig, player_number: int, gun: Gun, /) -> None:
         # Dolphin uses Wiimote via RetroArch joypad, not RETRO_DEVICE_LIGHTGUN

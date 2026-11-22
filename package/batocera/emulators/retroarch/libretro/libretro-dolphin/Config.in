@@ -1,9 +1,9 @@
 config BR2_PACKAGE_LIBRETRO_DOLPHIN
     bool "libretro-dolphin"
-    depends on BR2_PACKAGE_HAS_UDEV
-    select BR2_PACKAGE_PUGIXML
+    depends on BR2_INSTALL_LIBSTDCPP
+    depends on BR2_x86_64 || BR2_aarch64
     help
-      A libretro core for GameCube / Wii emulation.
+      ParaLLEl GX1: a libretro GameCube / Wii core, derived from
+      Dolphin.
 
-	  http://www.libretro.com
-	  https://github.com/libretro/dolphin
+	  https://github.com/libretro/parallel-gx1
