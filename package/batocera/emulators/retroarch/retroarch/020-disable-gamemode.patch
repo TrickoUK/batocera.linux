@@ -1,13 +1,17 @@
-diff --git a/frontend/drivers/platform_unix.c b/frontend/drivers/platform_unix.c
-index 7c6912e021..6229de5099 100644
---- a/frontend/drivers/platform_unix.c
-+++ b/frontend/drivers/platform_unix.c
-@@ -31,7 +31,7 @@
- #include <linux/version.h>
- #if __STDC_VERSION__ >= 199901L && !defined(ANDROID)
- #include "feralgamemode/gamemode_client.h"
--#define FERAL_GAMEMODE
-+//#define FERAL_GAMEMODE
- #endif
- /* inotify API was added in 2.6.13 */
- #if LINUX_VERSION_CODE >= KERNEL_VERSION(2,6,13)
+diff --git a/config.def.h b/config.def.h
+index 4f60a1e25a..3b9cb34aa7 100644
+--- a/config.def.h
++++ b/config.def.h
+@@ -206,11 +206,11 @@
+ 
+ #define DEFAULT_DRIVER_SWITCH_ENABLE true
+ 
+ #define DEFAULT_USER_LANGUAGE 0
+ 
+-#define DEFAULT_GAMEMODE_ENABLE true
++#define DEFAULT_GAMEMODE_ENABLE false
+ 
+ #ifdef HAVE_LAKKA_SWITCH
+ #define DEFAULT_SWITCH_OC false
+ #define DEFAULT_SWITCH_CEC true
+ #define DEFAULT_BLUETOOTH_ERTM false

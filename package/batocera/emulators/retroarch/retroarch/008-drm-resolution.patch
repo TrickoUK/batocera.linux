@@ -1,6 +1,10 @@
+diff --git a/gfx/common/drm_common.c b/gfx/common/drm_common.c
+index db04f37b54..417b1a94a7 100644
 --- a/gfx/common/drm_common.c
 +++ b/gfx/common/drm_common.c
-@@ -193,6 +193,22 @@
+@@ -461,10 +461,26 @@ bool drm_get_encoder(int fd)
+             g_drm_connector->modes[i].hdisplay,
+             g_drm_connector->modes[i].vdisplay,
              drm_calc_refresh_rate(&g_drm_connector->modes[i]));
     }
  
@@ -23,3 +27,5 @@
     return true;
  }
  
+ drmModeModeInfo *drm_find_mode(drmModeConnector *conn,
+       unsigned width, unsigned height,

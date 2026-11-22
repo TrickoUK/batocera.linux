@@ -1,8 +1,10 @@
 diff --git a/qb/qb.comp.sh b/qb/qb.comp.sh
-index bde2b8f..f09754a 100644
+index ef6d500ef8..f4a2a89050 100644
 --- a/qb/qb.comp.sh
 +++ b/qb/qb.comp.sh
-@@ -101,8 +101,13 @@ fi
+@@ -140,12 +140,17 @@ if [ "$OS" = "Win32" ]; then
+ 	fi
+ fi
  
  printf %s 'Checking for pkg-config ... '
  
@@ -18,3 +20,5 @@ index bde2b8f..f09754a 100644
  
  printf %s\\n "${PKG_CONF_PATH:=none}"
  
+ if [ "$PKG_CONF_PATH" = "none" ]; then
+ 	die : 'Warning: pkg-config not found, package checks will fail.'

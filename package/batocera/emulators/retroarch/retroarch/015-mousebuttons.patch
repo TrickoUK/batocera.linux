@@ -1,8 +1,10 @@
 diff --git a/configuration.c b/configuration.c
-index 02cef49..9877dfa 100644
+index d487c53b98..b7f798f25c 100644
 --- a/configuration.c
 +++ b/configuration.c
-@@ -4538,12 +4538,33 @@ static void save_keybind_mbutton(config_file_t *conf,
+@@ -8896,16 +8896,37 @@ static void save_keybind_mbutton(config_file_t *conf,
+          config_set_uint64(conf, key, 2);
+          break;
        case RETRO_DEVICE_ID_MOUSE_MIDDLE:
           config_set_uint64(conf, key, 3);
           break;
@@ -38,54 +40,66 @@ index 02cef49..9877dfa 100644
        case RETRO_DEVICE_ID_MOUSE_WHEELUP:
           config_set_string(conf, key, "wu");
           break;
-@@ -6053,11 +6074,32 @@ void input_config_parse_mouse_button(
-                bind->mbutton = RETRO_DEVICE_ID_MOUSE_MIDDLE;
+       case RETRO_DEVICE_ID_MOUSE_WHEELDOWN:
+          config_set_string(conf, key, "wd");
+@@ -11902,15 +11923,36 @@ void input_config_parse_mouse_button(char *s,
+                break;
+             case 3:
+                RETRO_KEYBIND_SET_MBUTTON(bind, RETRO_DEVICE_ID_MOUSE_MIDDLE);
                 break;
              case 4:
--               bind->mbutton = RETRO_DEVICE_ID_MOUSE_BUTTON_4;
-+               bind->mbutton = RETRO_DEVICE_ID_MOUSE_BUTTON_1;
+-               RETRO_KEYBIND_SET_MBUTTON(bind, RETRO_DEVICE_ID_MOUSE_BUTTON_4);
++               RETRO_KEYBIND_SET_MBUTTON(bind, RETRO_DEVICE_ID_MOUSE_BUTTON_1);
                 break;
              case 5:
-+               bind->mbutton = RETRO_DEVICE_ID_MOUSE_BUTTON_2;
++               RETRO_KEYBIND_SET_MBUTTON(bind, RETRO_DEVICE_ID_MOUSE_BUTTON_2);
 +               break;
 +            case 6:
-+               bind->mbutton = RETRO_DEVICE_ID_MOUSE_BUTTON_3;
++               RETRO_KEYBIND_SET_MBUTTON(bind, RETRO_DEVICE_ID_MOUSE_BUTTON_3);
 +               break;
 +            case 7:
-+               bind->mbutton = RETRO_DEVICE_ID_MOUSE_BUTTON_4;
++               RETRO_KEYBIND_SET_MBUTTON(bind, RETRO_DEVICE_ID_MOUSE_BUTTON_4);
 +               break;
 +            case 8:
-                bind->mbutton = RETRO_DEVICE_ID_MOUSE_BUTTON_5;
+                RETRO_KEYBIND_SET_MBUTTON(bind, RETRO_DEVICE_ID_MOUSE_BUTTON_5);
                 break;
 +            case 9:
-+               bind->mbutton = RETRO_DEVICE_ID_MOUSE_BUTTON_6;
++               RETRO_KEYBIND_SET_MBUTTON(bind, RETRO_DEVICE_ID_MOUSE_BUTTON_6);
 +               break;
 +            case 10:
-+               bind->mbutton = RETRO_DEVICE_ID_MOUSE_BUTTON_7;
++               RETRO_KEYBIND_SET_MBUTTON(bind, RETRO_DEVICE_ID_MOUSE_BUTTON_7);
 +               break;
 +            case 11:
-+               bind->mbutton = RETRO_DEVICE_ID_MOUSE_BUTTON_8;
++               RETRO_KEYBIND_SET_MBUTTON(bind, RETRO_DEVICE_ID_MOUSE_BUTTON_8);
 +               break;
 +            case 12:
-+               bind->mbutton = RETRO_DEVICE_ID_MOUSE_BUTTON_9;
++               RETRO_KEYBIND_SET_MBUTTON(bind, RETRO_DEVICE_ID_MOUSE_BUTTON_9);
 +               break;
           }
        }
     }
+ }
+ 
 diff --git a/input/drivers/udev_input.c b/input/drivers/udev_input.c
-index db110b4..b40d78a 100644
+index b501cd0793..48c02b9385 100644
 --- a/input/drivers/udev_input.c
 +++ b/input/drivers/udev_input.c
-@@ -226,7 +226,7 @@ typedef struct
+@@ -233,11 +233,11 @@ typedef struct
+    int32_t x_abs, y_abs;
+    int32_t x_min, y_min;
     int32_t x_max, y_max;
-    int32_t x_rel, y_rel;
+    uint32_t rel;          /* x, y motion: VIDEO_POS_PACK */
     int32_t abs;
 -   bool l, r, m, b4, b5;
 +   bool l, r, m, b1, b2, b3, b4, b5, b6, b7, b8, b9;
     bool wu, wd, whu, whd;
     bool pp;
  } udev_input_mouse_t;
-@@ -865,6 +865,33 @@
+ 
+ #ifdef UDEV_TOUCH_SUPPORT
+@@ -888,10 +888,37 @@ static void udev_handle_mouse(void *data,
+                mouse->b4 = event->value;
+                break;
              case BTN_EXTRA:
                 mouse->b5 = event->value;
                 break;
@@ -119,7 +133,11 @@ index db110b4..b40d78a 100644
              default:
                 break;
           }
-@@ -991,10 +1019,24 @@ static int16_t udev_mouse_state(udev_input_t *udev,
+          break;
+ 
+@@ -3856,14 +3883,28 @@ static int16_t udev_mouse_state(udev_input_t *udev,
+             return mouse->l;
+          case RETRO_DEVICE_ID_MOUSE_RIGHT:
              return mouse->r;
           case RETRO_DEVICE_ID_MOUSE_MIDDLE:
              return mouse->m;
@@ -144,36 +162,215 @@ index db110b4..b40d78a 100644
           case RETRO_DEVICE_ID_MOUSE_WHEELUP:
              return mouse->wu;
           case RETRO_DEVICE_ID_MOUSE_WHEELDOWN:
-@@ -3720,10 +3747,24 @@ static bool udev_mouse_button_pressed(
-             return mouse->r;
-          case RETRO_DEVICE_ID_MOUSE_MIDDLE:
-             return mouse->m;
-+         case RETRO_DEVICE_ID_MOUSE_BUTTON_1:
-+            return mouse->b1;
-+         case RETRO_DEVICE_ID_MOUSE_BUTTON_2:
-+            return mouse->b2;
-+         case RETRO_DEVICE_ID_MOUSE_BUTTON_3:
-+            return mouse->b3;
-          case RETRO_DEVICE_ID_MOUSE_BUTTON_4:
-             return mouse->b4;
-          case RETRO_DEVICE_ID_MOUSE_BUTTON_5:
-             return mouse->b5;
-+         case RETRO_DEVICE_ID_MOUSE_BUTTON_6:
-+            return mouse->b6;
-+         case RETRO_DEVICE_ID_MOUSE_BUTTON_7:
-+            return mouse->b7;
-+         case RETRO_DEVICE_ID_MOUSE_BUTTON_8:
-+            return mouse->b8;
-+         case RETRO_DEVICE_ID_MOUSE_BUTTON_9:
-+            return mouse->b9;
-          case RETRO_DEVICE_ID_MOUSE_WHEELUP:
-             return mouse->wu;
-          case RETRO_DEVICE_ID_MOUSE_WHEELDOWN:
+             return mouse->wd;
+          case RETRO_DEVICE_ID_MOUSE_HORIZ_WHEELUP:
+@@ -3994,12 +4035,19 @@ static unsigned udev_bind_mouse_buttons(void *data, unsigned port)
+    if (!mouse)
+       return 0;
+    if (mouse->l)   held |= INPUT_POINTER_LEFT;
+    if (mouse->r)   held |= INPUT_POINTER_RIGHT;
+    if (mouse->m)   held |= INPUT_POINTER_MIDDLE;
++   if (mouse->b1)  held |= INPUT_POINTER_BUTTON_1;
++   if (mouse->b2)  held |= INPUT_POINTER_BUTTON_2;
++   if (mouse->b3)  held |= INPUT_POINTER_BUTTON_3;
+    if (mouse->b4)  held |= INPUT_POINTER_BUTTON_4;
+    if (mouse->b5)  held |= INPUT_POINTER_BUTTON_5;
++   if (mouse->b6)  held |= INPUT_POINTER_BUTTON_6;
++   if (mouse->b7)  held |= INPUT_POINTER_BUTTON_7;
++   if (mouse->b8)  held |= INPUT_POINTER_BUTTON_8;
++   if (mouse->b9)  held |= INPUT_POINTER_BUTTON_9;
+    if (mouse->wu)  held |= INPUT_POINTER_WHEEL_UP;
+    if (mouse->wd)  held |= INPUT_POINTER_WHEEL_DOWN;
+    if (mouse->whu) held |= INPUT_POINTER_HWHEEL_UP;
+    if (mouse->whd) held |= INPUT_POINTER_HWHEEL_DOWN;
+    return held;
+diff --git a/input/input_driver.c b/input/input_driver.c
+index e0619314c2..22b8cd4172 100644
+--- a/input/input_driver.c
++++ b/input/input_driver.c
+@@ -2453,11 +2453,11 @@ static void input_port_keys_refresh(input_port_keys_t *k,
+          {
+             k->key[k->count]    = (uint16_t)key;
+             k->bind[k->count++] = (uint8_t)i;
+             k->live[i >> 5]    |= (1u << (i & 31));
+          }
+-         if (RETRO_KEYBIND_MBUTTON(INPUT_CONFIG_BIND(port, i)) <= RETRO_DEVICE_ID_MOUSE_BUTTON_5)
++         if (RETRO_KEYBIND_MBUTTON(INPUT_CONFIG_BIND(port, i)) <= RETRO_DEVICE_ID_MOUSE_BUTTON_9)
+          {
+             k->has_mbutton[i >> 5] |= (1u << (i & 31));
+             k->mbutton[i]           = (uint8_t)RETRO_KEYBIND_MBUTTON(INPUT_CONFIG_BIND(port, i));
+             k->live[i >> 5]        |= (1u << (i & 31));
+          }
+@@ -2570,17 +2570,34 @@ static void input_port_keys_at_poll(input_driver_t *input, void *data,
+ 
+ /* The bit a mouse button bound to a control has in a published frame;
+  * 0 for what is not a button. */
+ static unsigned input_mbutton_bit(unsigned mbutton)
+ {
+-   static const uint16_t bit[] = {
+-      /* RETRO_DEVICE_ID_MOUSE_X .. _BUTTON_5, in the order they are numbered */
+-      0, 0, INPUT_POINTER_LEFT, INPUT_POINTER_RIGHT,
+-      INPUT_POINTER_WHEEL_UP, INPUT_POINTER_WHEEL_DOWN, INPUT_POINTER_MIDDLE,
+-      INPUT_POINTER_HWHEEL_UP, INPUT_POINTER_HWHEEL_DOWN,
+-      INPUT_POINTER_BUTTON_4, INPUT_POINTER_BUTTON_5 };
+-   return (mbutton < ARRAY_SIZE(bit)) ? bit[mbutton] : 0;
++   /* batocera: a switch, as the extra buttons renumber
++    * RETRO_DEVICE_ID_MOUSE_BUTTON_4 and _5 */
++   switch (mbutton)
++   {
++      case RETRO_DEVICE_ID_MOUSE_LEFT:             return INPUT_POINTER_LEFT;
++      case RETRO_DEVICE_ID_MOUSE_RIGHT:            return INPUT_POINTER_RIGHT;
++      case RETRO_DEVICE_ID_MOUSE_WHEELUP:          return INPUT_POINTER_WHEEL_UP;
++      case RETRO_DEVICE_ID_MOUSE_WHEELDOWN:        return INPUT_POINTER_WHEEL_DOWN;
++      case RETRO_DEVICE_ID_MOUSE_MIDDLE:           return INPUT_POINTER_MIDDLE;
++      case RETRO_DEVICE_ID_MOUSE_HORIZ_WHEELUP:    return INPUT_POINTER_HWHEEL_UP;
++      case RETRO_DEVICE_ID_MOUSE_HORIZ_WHEELDOWN:  return INPUT_POINTER_HWHEEL_DOWN;
++      case RETRO_DEVICE_ID_MOUSE_BUTTON_1:         return INPUT_POINTER_BUTTON_1;
++      case RETRO_DEVICE_ID_MOUSE_BUTTON_2:         return INPUT_POINTER_BUTTON_2;
++      case RETRO_DEVICE_ID_MOUSE_BUTTON_3:         return INPUT_POINTER_BUTTON_3;
++      case RETRO_DEVICE_ID_MOUSE_BUTTON_4:         return INPUT_POINTER_BUTTON_4;
++      case RETRO_DEVICE_ID_MOUSE_BUTTON_5:         return INPUT_POINTER_BUTTON_5;
++      case RETRO_DEVICE_ID_MOUSE_BUTTON_6:         return INPUT_POINTER_BUTTON_6;
++      case RETRO_DEVICE_ID_MOUSE_BUTTON_7:         return INPUT_POINTER_BUTTON_7;
++      case RETRO_DEVICE_ID_MOUSE_BUTTON_8:         return INPUT_POINTER_BUTTON_8;
++      case RETRO_DEVICE_ID_MOUSE_BUTTON_9:         return INPUT_POINTER_BUTTON_9;
++      default:
++         break;
++   }
++   return 0;
+ }
+ 
+ /* A bind's mouse button, from the mouse the driver published - or, of
+  * a driver that keeps its mice to itself, from what it said the
+  * port's is holding. */
+@@ -4894,12 +4911,19 @@ static int16_t input_state_device(
+  * buttons, not their positions and not a wheel's notches, which are
+  * over as they come. */
+ #define CORE_HOLD_MOUSE_IDS ( (1u << RETRO_DEVICE_ID_MOUSE_LEFT) \
+                             | (1u << RETRO_DEVICE_ID_MOUSE_RIGHT) \
+                             | (1u << RETRO_DEVICE_ID_MOUSE_MIDDLE) \
++                            | (1u << RETRO_DEVICE_ID_MOUSE_BUTTON_1) \
++                            | (1u << RETRO_DEVICE_ID_MOUSE_BUTTON_2) \
++                            | (1u << RETRO_DEVICE_ID_MOUSE_BUTTON_3) \
+                             | (1u << RETRO_DEVICE_ID_MOUSE_BUTTON_4) \
+-                            | (1u << RETRO_DEVICE_ID_MOUSE_BUTTON_5))
++                            | (1u << RETRO_DEVICE_ID_MOUSE_BUTTON_5) \
++                            | (1u << RETRO_DEVICE_ID_MOUSE_BUTTON_6) \
++                            | (1u << RETRO_DEVICE_ID_MOUSE_BUTTON_7) \
++                            | (1u << RETRO_DEVICE_ID_MOUSE_BUTTON_8) \
++                            | (1u << RETRO_DEVICE_ID_MOUSE_BUTTON_9))
+ #define CORE_HOLD_GUN_IDS   ( (1u << RETRO_DEVICE_ID_LIGHTGUN_TRIGGER) \
+                             | (1u << RETRO_DEVICE_ID_LIGHTGUN_AUX_A) \
+                             | (1u << RETRO_DEVICE_ID_LIGHTGUN_AUX_B) \
+                             | (1u << RETRO_DEVICE_ID_LIGHTGUN_START) \
+                             | (1u << RETRO_DEVICE_ID_LIGHTGUN_SELECT) \
+@@ -19479,11 +19503,11 @@ void input_driver_poll(void)
+          /* the mouse's buttons, the lightgun's, the pointer pressed */
+          for (id = 0; id < 32 && input_st->core_hold_mouse[port]; id++)
+             if (     (input_st->core_hold_mouse[port] & (1u << id))
+                   && !input_state_internal(input_st, settings, port,
+                         RETRO_DEVICE_MOUSE, 0, id))
+-               input_st->core_hold_mouse[port] &= (uint16_t)~(1u << id);
++               input_st->core_hold_mouse[port] &= ~(1u << id);
+          for (id = 0; id < 32 && input_st->core_hold_gun[port]; id++)
+             if (     (input_st->core_hold_gun[port] & (1u << id))
+                   && !input_state_internal(input_st, settings, port,
+                         RETRO_DEVICE_LIGHTGUN, 0, id))
+                input_st->core_hold_gun[port] &= ~(1u << id);
+@@ -19922,11 +19946,11 @@ int16_t input_driver_state_wrapper(unsigned port, unsigned device,
+       else if (port < MAX_USERS)
+       {
+          switch (device & RETRO_DEVICE_MASK)
+          {
+             case RETRO_DEVICE_MOUSE:
+-               if (id < 16 && (input_st->core_hold_mouse[port] & (1u << id)))
++               if (id < 32 && (input_st->core_hold_mouse[port] & (1u << id)))
+                   result = 0;
+                break;
+             case RETRO_DEVICE_LIGHTGUN:
+                if (id < 32 && (input_st->core_hold_gun[port] & (1u << id)))
+                   result = 0;
+diff --git a/input/input_driver.h b/input/input_driver.h
+index f74f6a52a9..c9d76c0227 100644
+--- a/input/input_driver.h
++++ b/input/input_driver.h
+@@ -918,11 +918,11 @@ typedef struct
+    uint16_t core_hold_mask[MAX_USERS];
+    /* and the keyboard's keys, one bit per RETROK_ code */
+    uint32_t core_hold_keys[(RETROK_LAST + 31) / 32];
+    /* and per port, the mouse's buttons and the lightgun's, one bit per
+     * RETRO_DEVICE_ID_, and the pointer being pressed (bit 0) */
+-   uint16_t core_hold_mouse[MAX_USERS];
++   uint32_t core_hold_mouse[MAX_USERS]; /* batocera: mouse ids reach 17 */
+    uint32_t core_hold_gun[MAX_USERS];
+    uint8_t  core_hold_pointer[MAX_USERS];
+    bool core_hold_armed;
+    /* the enabler's game buttons are withheld or forced (Tap Delay) */
+    bool enabler_tap_active;
+@@ -1502,11 +1502,19 @@ enum input_pointer_buttons
+    INPUT_POINTER_BUTTON_4    = (1 << 3),
+    INPUT_POINTER_BUTTON_5    = (1 << 4),
+    INPUT_POINTER_WHEEL_UP    = (1 << 5),
+    INPUT_POINTER_WHEEL_DOWN  = (1 << 6),
+    INPUT_POINTER_HWHEEL_UP   = (1 << 7),
+-   INPUT_POINTER_HWHEEL_DOWN = (1 << 8)
++   INPUT_POINTER_HWHEEL_DOWN = (1 << 8),
++   /* batocera: the extra buttons of lightguns (BTN_1 .. BTN_9) */
++   INPUT_POINTER_BUTTON_1    = (1 << 9),
++   INPUT_POINTER_BUTTON_2    = (1 << 10),
++   INPUT_POINTER_BUTTON_3    = (1 << 11),
++   INPUT_POINTER_BUTTON_6    = (1 << 12),
++   INPUT_POINTER_BUTTON_7    = (1 << 13),
++   INPUT_POINTER_BUTTON_8    = (1 << 14),
++   INPUT_POINTER_BUTTON_9    = (1 << 15)
+ };
+ 
+ typedef struct input_pointer_frame
+ {
+    uint32_t pos;       /* in the window: VIDEO_POS_PACK */
+diff --git a/input/input_pointer_frame.h b/input/input_pointer_frame.h
+index 02dd1fc4d6..47c764028b 100644
+--- a/input/input_pointer_frame.h
++++ b/input/input_pointer_frame.h
+@@ -627,10 +627,31 @@ static bool input_pointer_frame_read(unsigned port, unsigned device,
+                *out = (f->buttons & INPUT_POINTER_BUTTON_4) != 0;
+                break;
+             case RETRO_DEVICE_ID_MOUSE_BUTTON_5:
+                *out = (f->buttons & INPUT_POINTER_BUTTON_5) != 0;
+                break;
++            case RETRO_DEVICE_ID_MOUSE_BUTTON_1:
++               *out = (f->buttons & INPUT_POINTER_BUTTON_1) != 0;
++               break;
++            case RETRO_DEVICE_ID_MOUSE_BUTTON_2:
++               *out = (f->buttons & INPUT_POINTER_BUTTON_2) != 0;
++               break;
++            case RETRO_DEVICE_ID_MOUSE_BUTTON_3:
++               *out = (f->buttons & INPUT_POINTER_BUTTON_3) != 0;
++               break;
++            case RETRO_DEVICE_ID_MOUSE_BUTTON_6:
++               *out = (f->buttons & INPUT_POINTER_BUTTON_6) != 0;
++               break;
++            case RETRO_DEVICE_ID_MOUSE_BUTTON_7:
++               *out = (f->buttons & INPUT_POINTER_BUTTON_7) != 0;
++               break;
++            case RETRO_DEVICE_ID_MOUSE_BUTTON_8:
++               *out = (f->buttons & INPUT_POINTER_BUTTON_8) != 0;
++               break;
++            case RETRO_DEVICE_ID_MOUSE_BUTTON_9:
++               *out = (f->buttons & INPUT_POINTER_BUTTON_9) != 0;
++               break;
+             case RETRO_DEVICE_ID_MOUSE_WHEELUP:
+                *out = (f->buttons & INPUT_POINTER_WHEEL_UP) != 0;
+                break;
+             case RETRO_DEVICE_ID_MOUSE_WHEELDOWN:
+                *out = (f->buttons & INPUT_POINTER_WHEEL_DOWN) != 0;
 diff --git a/libretro-common/include/libretro.h b/libretro-common/include/libretro.h
-index 3d6df6f..8d4ac11 100644
+index 186821c318..502fb2ab7b 100644
 --- a/libretro-common/include/libretro.h
 +++ b/libretro-common/include/libretro.h
-@@ -221,8 +221,15 @@ extern "C" {
+@@ -429,12 +429,19 @@ extern "C" {
+ #define RETRO_DEVICE_ID_MOUSE_WHEELUP          4
+ #define RETRO_DEVICE_ID_MOUSE_WHEELDOWN        5
  #define RETRO_DEVICE_ID_MOUSE_MIDDLE           6
  #define RETRO_DEVICE_ID_MOUSE_HORIZ_WHEELUP    7
  #define RETRO_DEVICE_ID_MOUSE_HORIZ_WHEELDOWN  8
@@ -191,11 +388,15 @@ index 3d6df6f..8d4ac11 100644
  
  /* Id values for LIGHTGUN. */
  #define RETRO_DEVICE_ID_LIGHTGUN_SCREEN_X        13 /*Absolute Position*/
+ #define RETRO_DEVICE_ID_LIGHTGUN_SCREEN_Y        14 /*Absolute Position*/
+ /** Indicates if lightgun points off the screen or near the edge */
 diff --git a/menu/menu_driver.c b/menu/menu_driver.c
-index 77d799f..82d67e0 100644
+index 3647f64563..07a231f10e 100644
 --- a/menu/menu_driver.c
 +++ b/menu/menu_driver.c
-@@ -1648,8 +1648,15 @@ static bool menu_input_key_bind_poll_find_trigger_pad(
+@@ -1478,12 +1478,19 @@ static bool menu_input_key_bind_poll_find_hold_pad(
+       switch (b)
+       {
           case RETRO_DEVICE_ID_MOUSE_LEFT:
           case RETRO_DEVICE_ID_MOUSE_RIGHT:
           case RETRO_DEVICE_ID_MOUSE_MIDDLE:
@@ -211,3 +412,58 @@ index 77d799f..82d67e0 100644
           case RETRO_DEVICE_ID_MOUSE_WHEELUP:
           case RETRO_DEVICE_ID_MOUSE_WHEELDOWN:
           case RETRO_DEVICE_ID_MOUSE_HORIZ_WHEELUP:
+          case RETRO_DEVICE_ID_MOUSE_HORIZ_WHEELDOWN:
+             RETRO_KEYBIND_SET_MBUTTON(output, b);
+@@ -1606,12 +1613,19 @@ static bool menu_input_key_bind_poll_find_trigger_pad(
+       switch (b)
+       {
+          case RETRO_DEVICE_ID_MOUSE_LEFT:
+          case RETRO_DEVICE_ID_MOUSE_RIGHT:
+          case RETRO_DEVICE_ID_MOUSE_MIDDLE:
++         case RETRO_DEVICE_ID_MOUSE_BUTTON_1:
++         case RETRO_DEVICE_ID_MOUSE_BUTTON_2:
++         case RETRO_DEVICE_ID_MOUSE_BUTTON_3:
+          case RETRO_DEVICE_ID_MOUSE_BUTTON_4:
+          case RETRO_DEVICE_ID_MOUSE_BUTTON_5:
++         case RETRO_DEVICE_ID_MOUSE_BUTTON_6:
++         case RETRO_DEVICE_ID_MOUSE_BUTTON_7:
++         case RETRO_DEVICE_ID_MOUSE_BUTTON_8:
++         case RETRO_DEVICE_ID_MOUSE_BUTTON_9:
+          case RETRO_DEVICE_ID_MOUSE_WHEELUP:
+          case RETRO_DEVICE_ID_MOUSE_WHEELDOWN:
+          case RETRO_DEVICE_ID_MOUSE_HORIZ_WHEELUP:
+          case RETRO_DEVICE_ID_MOUSE_HORIZ_WHEELDOWN:
+             RETRO_KEYBIND_SET_MBUTTON(output, b);
+diff --git a/runahead.c b/runahead.c
+index e388ea6e0e..c4467db220 100644
+--- a/runahead.c
++++ b/runahead.c
+@@ -2391,11 +2391,11 @@ static INLINE bool preempt_ptr_input_dirty(preempt_t *preempt,
+    unsigned id, max_id;
+ 
+    switch (device)
+    {
+       case RETRO_DEVICE_MOUSE:
+-         max_id = RETRO_DEVICE_ID_MOUSE_BUTTON_5;
++         max_id = RETRO_DEVICE_ID_MOUSE_BUTTON_9;
+          break;
+       case RETRO_DEVICE_LIGHTGUN:
+          x_id   = RETRO_DEVICE_ID_LIGHTGUN_SCREEN_X;
+          max_id = RETRO_DEVICE_ID_LIGHTGUN_DPAD_RIGHT;
+          break;
+@@ -2410,12 +2410,14 @@ static INLINE bool preempt_ptr_input_dirty(preempt_t *preempt,
+    /* x, y */
+    state[0] = state_cb(port, device, 0, x_id    );
+    state[1] = state_cb(port, device, 0, x_id + 1);
+ 
+    /* buttons */
++   /* batocera: the extra mouse buttons go past 15, into state[3],
++    * which a mouse has no count for */
+    for (id = 2; id <= max_id; id++)
+-      state[2] |= state_cb(port, device, 0, id) ? 1 << id : 0;
++      state[2 + (id >> 4)] |= state_cb(port, device, 0, id) ? 1 << (id & 15) : 0;
+ 
+    /* ptr count */
+    if (count_id)
+       state[3] = state_cb(port, device, 0, count_id);
+ 

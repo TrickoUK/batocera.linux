@@ -1,29 +1,50 @@
 diff --git a/gfx/drivers_context/wayland_ctx.c b/gfx/drivers_context/wayland_ctx.c
-index e12a453..f5f2494 100644
+index a3666d378f..58df6f6ab2 100644
 --- a/gfx/drivers_context/wayland_ctx.c
 +++ b/gfx/drivers_context/wayland_ctx.c
-@@ -437,6 +437,10 @@ static void gfx_ctx_wl_input_driver(void *data,
-       const char *joypad_name,
-       input_driver_t **input, void **input_data)
+@@ -682,15 +682,20 @@ error:
+ }
+ 
+ static void gfx_ctx_wl_input_driver(void *data,
+       const char *joypad_name)
  {
-+   *input      = NULL;
-+   *input_data = NULL;
-+   return;
-+
++   /* batocera: no Wayland input driver for this window. Unsaid, the
++    * frontend starts the configured one (udev), which reads light guns
++    * and every pad by its own device. */
++#if 0
     gfx_ctx_wayland_data_t *wl = (gfx_ctx_wayland_data_t*)data;
-    /* Input is heavily tied to the window stuff
-     * on Wayland, so just implement the input driver here. */
+    /* On Wayland the seat's state lives with the surface, here. The
+     * frontend starts the input driver; it is handed that state. */
+    wl->input.gfx = wl;
+    input_driver_video_window(INPUT_WINDOW_WAYLAND, &wl->input);
++#endif
+ }
+ 
+ static enum gfx_ctx_api gfx_ctx_wl_get_api(void *data)
+ {
+    return wl_api;
 diff --git a/gfx/drivers_context/wayland_vk_ctx.c b/gfx/drivers_context/wayland_vk_ctx.c
+index 6b2d9c3e97..b35cf32058 100644
 --- a/gfx/drivers_context/wayland_vk_ctx.c
 +++ b/gfx/drivers_context/wayland_vk_ctx.c
-@@ -196,6 +196,10 @@ static void gfx_ctx_wl_input_driver(void *data,
-       const char *joypad_name,
-       input_driver_t **input, void **input_data)
+@@ -236,15 +236,20 @@ error:
+ }
+ 
+ static void gfx_ctx_wl_input_driver(void *data,
+       const char *joypad_name)
  {
-+   *input      = NULL;
-+   *input_data = NULL;
-+   return;
-+
++   /* batocera: no Wayland input driver for this window. Unsaid, the
++    * frontend starts the configured one (udev), which reads light guns
++    * and every pad by its own device. */
++#if 0
     gfx_ctx_wayland_data_t *wl = (gfx_ctx_wayland_data_t*)data;
-    /* Input is heavily tied to the window stuff
-     * on Wayland, so just implement the input driver here. */
+    /* On Wayland the seat's state lives with the surface, here. The
+     * frontend starts the input driver; it is handed that state. */
+    wl->input.gfx = wl;
+    input_driver_video_window(INPUT_WINDOW_WAYLAND, &wl->input);
++#endif
+ }
+ 
+ static enum gfx_ctx_api gfx_ctx_wl_get_api(void *data)
+ {
+    return GFX_CTX_VULKAN_API;

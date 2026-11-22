@@ -1,6 +1,10 @@
+diff --git a/audio/audio_driver.c b/audio/audio_driver.c
+index 7e69c05215..927534183c 100644
 --- a/audio/audio_driver.c
 +++ b/audio/audio_driver.c
-@@ -2391,8 +2391,8 @@
+@@ -10473,12 +10473,12 @@ static void audio_driver_load_system_sound(const char *path,
+ }
+ 
  void audio_driver_load_system_sounds(void)
  {
     char basename_noext[NAME_MAX_LENGTH];
@@ -11,7 +15,11 @@
     settings_t *settings                  = config_get_ptr();
     const char *dir_assets                = settings->paths.directory_assets;
     const bool audio_enable_menu          = settings->bools.audio_enable_menu;
-@@ -2419,19 +2419,6 @@
+    const bool audio_enable_menu_ok       = audio_enable_menu && settings->bools.audio_enable_menu_ok;
+    const bool audio_enable_menu_cancel   = audio_enable_menu && settings->bools.audio_enable_menu_cancel;
+@@ -10501,23 +10501,10 @@ void audio_driver_load_system_sounds(void)
+    unsigned i                            = 0;
+ 
     if (!audio_enable_menu && !audio_enable_cheevo_unlock)
        goto end;
  
@@ -31,7 +39,11 @@
     list          = dir_list_new(sounds_path, MENU_SOUND_FORMATS, false, false, false, false);
     list_fallback = dir_list_new(sounds_fallback_path, MENU_SOUND_FORMATS, false, false, false, false);
  
-@@ -2482,8 +2469,13 @@
+    /* If primary list is NULL or empty, try to use fallback */
+    if ((!list || list->size == 0) && list_fallback && list_fallback->size > 0)
+@@ -10564,12 +10551,17 @@ void audio_driver_load_system_sounds(void)
+             path_notice_back = path;
+ #if defined(HAVE_MENU)
           else if (string_is_equal_noncase(basename_noext, "bgm"))
              path_bgm = path;
  #endif
@@ -47,17 +59,27 @@
           else if (string_is_equal_noncase(basename_noext, "up"))
              path_up = path;
           else if (string_is_equal_noncase(basename_noext, "down"))
+             path_down = path;
+       }
+diff --git a/configuration.c b/configuration.c
+index 37eb7fb415..4d8e595ed9 100644
 --- a/configuration.c
 +++ b/configuration.c
-@@ -1622,6 +1622,7 @@
+@@ -2104,10 +2104,11 @@ static struct config_array_setting *populate_settings_array(
+    SETTING_ARRAY("cloud_sync_driver",            settings->arrays.cloud_sync_driver, false, NULL, true);
+ 
  #ifdef HAVE_CHEEVOS
-    SETTING_ARRAY("cheevos_custom_host",          settings->arrays.cheevos_custom_host, false, NULL, true);
-    SETTING_ARRAY("cheevos_username",             settings->arrays.cheevos_username, false, NULL, true);
-+   SETTING_ARRAY("cheevos_unlock_sound",         settings->arrays.cheevos_unlock_sound, false, NULL, true);
-    SETTING_ARRAY("cheevos_password",             settings->arrays.cheevos_password, false, NULL, true);
-    SETTING_ARRAY("cheevos_token",                settings->arrays.cheevos_token, false, NULL, true);
-    SETTING_ARRAY("cheevos_leaderboards_enable",  settings->arrays.cheevos_leaderboards_enable, true, "", true); /* deprecated */
-@@ -5504,6 +5505,7 @@
+    SETTING_ARRAY("cheevos_custom_host",                   settings->arrays.cheevos_custom_host, false, NULL, true);
+    SETTING_ARRAY_SENSITIVE("cheevos_username",            settings->arrays.cheevos_username, false, NULL, true);
++   SETTING_ARRAY("cheevos_unlock_sound",                  settings->arrays.cheevos_unlock_sound, false, NULL, true);
+    SETTING_ARRAY_SENSITIVE("cheevos_password",            settings->arrays.cheevos_password, false, NULL, true);
+    SETTING_ARRAY_SENSITIVE("cheevos_token",               settings->arrays.cheevos_token, false, NULL, true);
+    SETTING_ARRAY("cheevos_leaderboards_enable",           settings->arrays.cheevos_leaderboards_enable, true, "", true); /* deprecated */
+ #endif
+ 
+@@ -6336,10 +6337,11 @@ void config_set_defaults(settings_t *target)
+             DEFAULT_MENU_SHOW_START_SCREEN);
+ #endif
  
  #ifdef HAVE_CHEEVOS
     *settings->arrays.cheevos_username                 = '\0';
@@ -65,13 +87,21 @@
     *settings->arrays.cheevos_password                 = '\0';
     *settings->arrays.cheevos_token                    = '\0';
  #endif
+ 
+    /* The input's own state - the binds, the active remap, what a
+diff --git a/configuration.h b/configuration.h
+index 47a3b8b8fd..186ca1a27f 100644
 --- a/configuration.h
 +++ b/configuration.h
-@@ -535,6 +535,7 @@
+@@ -1355,10 +1355,11 @@ typedef struct settings
+       char location_driver[32];
        char cloud_sync_driver[32];
        char menu_driver[32];
+       char menu_ozone_color_theme[32];
        char cheevos_username[32];
 +      char cheevos_unlock_sound[128];
        char cheevos_token[32];
        char cheevos_leaderboards_enable[32];
        char video_context_driver[32];
+       char audio_driver[32];
+       char audio_resampler[32];

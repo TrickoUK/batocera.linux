@@ -1,6 +1,10 @@
+diff --git a/cheevos/cheevos.c b/cheevos/cheevos.c
+index 351e470237..2411dfcecd 100644
 --- a/cheevos/cheevos.c
 +++ b/cheevos/cheevos.c
-@@ -471,9 +471,10 @@
+@@ -523,13 +523,14 @@ static void rcheevos_award_achievement(const rc_client_achievement_t* cheevo)
+       char* shotname = (char*)malloc(shotname_len);
+ 
        if (shotname)
        {
           const char *path_directory_screenshot = settings->paths.directory_screenshot;
@@ -12,3 +16,5 @@
              (unsigned)cheevo->id);
           shotname[shotname_len - 1] = '\0';
  
+          if (take_screenshot(path_directory_screenshot,
+             shotname,

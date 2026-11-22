@@ -1,40 +1,94 @@
 diff --git a/input/drivers_joypad/udev_joypad.c b/input/drivers_joypad/udev_joypad.c
+index c79a5586d3..0d77596f8b 100644
 --- a/input/drivers_joypad/udev_joypad.c
 +++ b/input/drivers_joypad/udev_joypad.c
-@@ -97,6 +97,7 @@
-    bool has_set_ff[2];
+@@ -101,10 +101,13 @@ struct udev_joypad
+    input_pad_view_t view;
+    int8_t hats[NUM_HATS][2];
+    int16_t axes[NUM_AXES];
     /* Deal with analog triggers that report -32767 to 32767 */
     bool neg_trigger[NUM_AXES];
++   /* batocera: where a pedal rests, -1 or 1 at either end, so it
++    * reads the full travel of its half */
 +   int8_t trigger_rest[NUM_AXES];
  
-    /* Sensor (IMU) support: sibling evdev node for accelerometer/gyroscope */
-    int sensor_fd;
-@@ -525,6 +526,10 @@
+    struct input_absinfo absinfo[NUM_AXES]; /* TODO/FIXME - unsure of alignment */
+    bool axis_reported[NUM_AXES];
+    dev_t device;  /* TODO/FIXME - unsure of alignment */
+ 
+@@ -1055,10 +1058,15 @@ static void udev_joypad_view_axis(struct udev_joypad *pad, unsigned i)
+       return;
+    val = pad->axes[i];
+    /* Deal with analog triggers that report -32767 to 32767 */
+    if (pad->neg_trigger[i])
+       val = (val + 0x7fff) / 2;
++   /* batocera: a pedal's full travel, on the half away from its rest */
++   else if (pad->trigger_rest[i] > 0)
++      val = (val - 0x7fff) / 2;
++   else if (pad->trigger_rest[i] < 0)
++      val = (val + 0x7fff) / 2;
+    pad->view.axes[i] = val;
+ }
+ 
+ /* Hat @h's four directions in the lent state, as button() answers
+  * them: up, down, left, right from the low bit. */
+@@ -1330,10 +1338,14 @@ static int udev_add_pad(struct udev_device *dev, unsigned p, int fd, const char
+                All bets are off if you're sitting on it. Reinitialise it by unpluging
                 and plugging back in. */
-             if (udev_compute_axis(abs, abs->value) < -1300)
-               pad->neg_trigger[i] = true;
+             if (     (i == ABS_Z || i == ABS_RZ)
+                   && udev_compute_axis(abs, abs->value) < -1300)
+               pad->neg_trigger[axes] = true;
 +            if (pad->axes[axes] > 0x7fff - 1300)
 +               pad->trigger_rest[axes] = 1;
 +            else if (pad->axes[axes] < -0x7fff + 1300)
 +               pad->trigger_rest[axes] = -1;
+             udev_joypad_view_axis(pad, axes);
              pad->axes_bind[i] = axes++;
           }
        }
-@@ -1196,6 +1201,8 @@
-                (AXIS_NEG_GET(joyaxis) == ABS_RZ))
-             && (pad->neg_trigger[AXIS_NEG_GET(joyaxis)]))
+    }
+@@ -1723,14 +1735,17 @@ static void udev_joypad_poll(void)
+                            pad->axes[axis] = udev_compute_axis(
+                                  &pad->absinfo[axis], value);
+                            /* A pad opened before its first report reads
+                             * every axis at minimum; a centred first
+                             * report means a stick, not a trigger. */
+-                           if (     pad->neg_trigger[axis]
+-                                 && !pad->axis_reported[axis]
++                           if (     !pad->axis_reported[axis]
+                                  && abs(pad->axes[axis]) < 0x2000)
+-                              pad->neg_trigger[axis] = false;
++                           {
++                              pad->neg_trigger[axis]  = false;
++                              /* batocera: nor a pedal */
++                              pad->trigger_rest[axis] = 0;
++                           }
+                            pad->axis_reported[axis] = true;
+                            udev_joypad_view_axis(pad, axis);
+                            break;
+                         }
+                   }
+@@ -2016,19 +2031,23 @@ static int16_t udev_joypad_axis_state(
+    {
+       int16_t val = pad->axes[AXIS_NEG_GET(joyaxis)];
+       /* Deal with analog triggers that report -32767 to 32767 */
+       if (pad->neg_trigger[AXIS_NEG_GET(joyaxis)])
           val = (val + 0x7fff) / 2;
 +      else if (pad->trigger_rest[AXIS_NEG_GET(joyaxis)] > 0)
 +         val = (val - 0x7fff) / 2;
        if (val < 0)
           return val;
     }
-@@ -1208,6 +1215,8 @@
-                (AXIS_POS_GET(joyaxis) == ABS_RZ))
-             && (pad->neg_trigger[AXIS_POS_GET(joyaxis)]))
+    else if (AXIS_POS_GET(joyaxis) < NUM_AXES)
+    {
+       int16_t val = pad->axes[AXIS_POS_GET(joyaxis)];
+       /* Deal with analog triggers that report -32767 to 32767 */
+       if (pad->neg_trigger[AXIS_POS_GET(joyaxis)])
           val = (val + 0x7fff) / 2;
 +      else if (pad->trigger_rest[AXIS_POS_GET(joyaxis)] < 0)
 +         val = (val + 0x7fff) / 2;
        if (val > 0)
           return val;
     }
+    return 0;
+ }

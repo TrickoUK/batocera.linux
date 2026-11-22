@@ -1,8 +1,10 @@
 diff --git a/input/drivers_joypad/udev_joypad.c b/input/drivers_joypad/udev_joypad.c
-index 8fb55b3..a5a0ec7 100644
+index 2167c6ec92..4b995798bf 100644
 --- a/input/drivers_joypad/udev_joypad.c
 +++ b/input/drivers_joypad/udev_joypad.c
-@@ -190,21 +190,12 @@ static int udev_add_pad(struct udev_device *dev, unsigned p, int fd, const char
+@@ -1297,25 +1297,16 @@ static int udev_add_pad(struct udev_device *dev, unsigned p, int fd, const char
+       return -1;
+ 
     /* Go through all possible keycodes, check if they are used,
      * and map them to button/axes/hat indices.
      */
@@ -25,3 +27,5 @@ index 8fb55b3..a5a0ec7 100644
     for (i = 0; i < ABS_MISC && axes < NUM_AXES; i++)
     {
        /* Skip hats for now. */
+       if (i == ABS_HAT0X)
+       {

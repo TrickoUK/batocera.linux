@@ -1,6 +1,10 @@
+diff --git a/retroarch.c b/retroarch.c
+index 44188289b4..067aa7778f 100644
 --- a/retroarch.c
 +++ b/retroarch.c
-@@ -7481,6 +7481,36 @@
+@@ -8850,10 +8850,40 @@ static bool retroarch_parse_input_and_config(
+       { "vulkan-driver",      1, NULL, RA_OPT_VULKAN_DRIVER },
+ #endif
        { NULL, 0, NULL, 0 }
     };
  
@@ -37,3 +41,5 @@
     if (first_run)
     {
        size_t _len = 0;
+       /* Copy the args into a buffer so launch arguments can be reused */
+       for (i = 0; i < (unsigned)argc; i++)

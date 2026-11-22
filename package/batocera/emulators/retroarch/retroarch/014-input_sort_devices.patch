@@ -1,6 +1,10 @@
+diff --git a/input/drivers/udev_input.c b/input/drivers/udev_input.c
+index 05a81c9674..b501cd0793 100644
 --- a/input/drivers/udev_input.c
 +++ b/input/drivers/udev_input.c
-@@ -4017,6 +4017,65 @@
+@@ -4186,10 +4186,69 @@ static float udev_get_sensor_input(void *data, unsigned port, unsigned id)
+ #endif
+ 
     return 0.0f;
  }
  
@@ -63,10 +67,14 @@
 +   return event_strcmp_events(aa->devnode, bb->devnode);
 +}
 +
+ /* @denied counts the nodes that exist but rejected the open with
+  * EACCES, so the caller can tell a machine with no such devices apart
+  * from one where the user lacks read access to them. */
  static bool open_devices(udev_input_t *udev,
-       enum udev_input_dev_type type, device_handle_cb cb)
- {
-@@ -4025,6 +4084,11 @@
+       enum udev_input_dev_type type, device_handle_cb cb,
+@@ -4198,10 +4257,15 @@ static bool open_devices(udev_input_t *udev,
+    struct udev_device *dev;
+    const char             *type_str = g_dev_type_str[type];
     struct udev_list_entry     *devs = NULL;
     struct udev_list_entry     *item = NULL;
     struct udev_enumerate *enumerate = udev_enumerate_new(udev->udev);
@@ -78,7 +86,11 @@
  
     RARCH_DBG("[udev] Adding devices of type %u -> \"%s\".\n", type, type_str);
     if (!enumerate)
-@@ -4037,8 +4101,27 @@
+       return false;
+ 
+@@ -4210,12 +4274,31 @@ static bool open_devices(udev_input_t *udev,
+    udev_enumerate_scan_devices(enumerate);
+    devs = udev_enumerate_get_list_entry(enumerate);
  
     for (item = devs; item; item = udev_list_entry_get_next(item))
     {
@@ -108,3 +120,5 @@
  
        RARCH_DBG("[udev] Adding device (t%u) \"%s\".\n", type, name);
  
+       /* Get the filename of the /sys entry for the device
+        * and create a udev_device object (dev) representing it. */

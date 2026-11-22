@@ -1,6 +1,10 @@
+diff --git a/gfx/common/wayland_common.c b/gfx/common/wayland_common.c
+index 43745a5348..2f678de7b6 100644
 --- a/gfx/common/wayland_common.c
 +++ b/gfx/common/wayland_common.c
-@@ -1097,6 +1097,7 @@
+@@ -1470,10 +1470,11 @@ bool gfx_ctx_wl_init_common(
+ 
+ #ifndef HAVE_LIBDECOR_H
     /* Bind SHM based wl_buffer to wl_surface until the vulkan surface is ready.
      * This shows the window which assigns us a display (wl_output)
      * which is useful for HiDPI and auto selecting a display for fullscreen. */
@@ -8,11 +12,17 @@
     if (video_monitor_index == 0 && wl_list_length (&wl->all_outputs) > 1)
     {
        if (!wl_draw_splash_screen(wl))
-@@ -1109,6 +1110,7 @@
+          RARCH_ERR("[Wayland] Failed to draw splash screen.\n");
+ 
+@@ -1481,10 +1482,11 @@ bool gfx_ctx_wl_init_common(
+       wl->configured = true;
+ 
+       while (wl->configured)
        wl_display_dispatch(wl->input.dpy);
     }
- #endif
 +#endif
+ #endif
  
     /* Ignore configure events until splash screen has been replaced */
     wl->ignore_configuration = true;
+ 

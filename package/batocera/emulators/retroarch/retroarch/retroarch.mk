@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-RETROARCH_VERSION = 9240338c10210efbad3a04ba75eaaa2fd11f4afb
+RETROARCH_VERSION = 730e99c82e10b41ab75606264a1387556c5b01e1
 RETROARCH_SITE = $(call github,libretro,RetroArch,$(RETROARCH_VERSION))
 RETROARCH_LICENSE = GPLv3+
 RETROARCH_DEPENDENCIES = host-pkgconf dejavu retroarch-assets flac noto-cjk-fonts \
@@ -18,7 +18,7 @@ $(eval $(call register-if-kconfig,BR2_PACKAGE_BATOCERA_VULKAN,gfxbackend.libretr
 RETROARCH_CONF_OPTS = --prefix=/usr --disable-oss --disable-qt --enable-threads \
     --enable-ozone --enable-xmb --disable-discord --enable-flac --enable-lua \
     --enable-networking --enable-translate --enable-rgui --disable-cdrom \
-    --enable-zlib --disable-builtinzlib
+    --enable-zlib
 
 ifeq ($(BR2_ENABLE_DEBUG),y)
     RETROARCH_CONF_OPTS += --enable-debug
@@ -89,7 +89,7 @@ else
 endif
 
 ifeq ($(BR2_PACKAGE_ZLIB),y)
-    RETROARCH_CONF_OPTS += --disable-builtinzlib --enable-zlib
+    RETROARCH_CONF_OPTS += --enable-zlib
     RETROARCH_DEPENDENCIES += zlib
 else
     RETROARCH_CONF_OPTS += --disable-zlib
@@ -119,11 +119,8 @@ else
     RETROARCH_CONF_OPTS += --disable-vulkan
 endif
 
-ifeq ($(BR2_PACKAGE_GLSLANG),y)
-    RETROARCH_CONF_OPTS += --disable-builtinglslang --enable-glslang
-    RETROARCH_DEPENDENCIES += glslang
-endif
-
+# slang shaders are compiled by RetroArch's own rslc; system glslang is
+# only taken together with a system SPIRV-Cross, so leave both out.
 ifeq ($(BR2_ARM_FPU_NEON_VFPV4)$(BR2_ARM_FPU_NEON)$(BR2_ARM_FPU_NEON_FP_ARMV8),y)
     RETROARCH_CONF_OPTS += --enable-neon
 endif

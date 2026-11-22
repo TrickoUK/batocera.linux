@@ -1,6 +1,10 @@
+diff --git a/runloop.c b/runloop.c
+index fa6d5cd315..c12d2ae755 100644
 --- a/runloop.c
 +++ b/runloop.c
-@@ -8205,7 +8205,10 @@
+@@ -11128,11 +11128,14 @@ bool runloop_get_entry_state_path(char *s, size_t len, int slot)
+       return false;
+    name_savestate              = runloop_st->name.savestate;
     if (!name_savestate || !*name_savestate)
        return false;
     _len = strlcpy(s, name_savestate, len);
@@ -12,3 +16,5 @@
     return true;
  }
  
+ void runloop_set_current_core_type(
+       enum rarch_core_type type, bool explicitly_set)

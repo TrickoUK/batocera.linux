@@ -1,8 +1,10 @@
 diff --git a/gfx/drivers_context/drm_ctx.c b/gfx/drivers_context/drm_ctx.c
-index 5b59e4c..6ecaa72 100644
+index 3d00d0c432..c41caa007a 100644
 --- a/gfx/drivers_context/drm_ctx.c
 +++ b/gfx/drivers_context/drm_ctx.c
-@@ -807,6 +807,8 @@ static bool gfx_ctx_drm_set_video_mode(void *data,
+@@ -1158,10 +1158,12 @@ static bool gfx_ctx_drm_set_video_mode(void *data,
+    struct gbm_bo *bo               = NULL;
+    gfx_ctx_drm_data_t *drm         = (gfx_ctx_drm_data_t*)data;
     settings_t *settings            = config_get_ptr();
     unsigned black_frame_insertion  = settings->uints.video_black_frame_insertion;
     float video_refresh_rate        = settings->floats.video_refresh_rate;
@@ -11,7 +13,11 @@ index 5b59e4c..6ecaa72 100644
  
     if (!drm)
        return false;
-@@ -848,8 +848,17 @@ static bool gfx_ctx_drm_set_video_mode(void *data,
+ 
+    frontend_driver_install_signal_handler();
+@@ -1183,12 +1185,21 @@ static bool gfx_ctx_drm_set_video_mode(void *data,
+       /* Let's exit, since modeswitching will happen while swapping buffers */
+       return true;
     }
     if ((width == 0 && height == 0) || !fullscreen)
     {
@@ -31,37 +37,16 @@ index 5b59e4c..6ecaa72 100644
     }
     else
     {
-@@ -864,34 +873,16 @@
+       /* check if custom HDMI timings were asked */
+       if (gfx_ctx_crt_switch_mode.vdisplay > 0)
+@@ -1196,12 +1207,21 @@ static bool gfx_ctx_drm_set_video_mode(void *data,
+          RARCH_LOG("[KMS] Custom mode requested: %s.\n", gfx_ctx_crt_switch_mode.name);
+          g_drm_mode  = &gfx_ctx_crt_switch_mode;
        }
        else
        {
--         /* Try to match refresh_rate as closely as possible.
--          *
--          * Lower resolutions tend to have multiple supported
--          * refresh rates as well.
--          */
--         drmModeModeInfo *mode     = NULL;
--         float minimum_fps_diff    = 0.0f;
--         float mode_vrefresh       = 0.0f;
--         g_drm_mode                = 0;
--
--         /* Find best match. */
--         for (i = 0; i < g_drm_connector->count_modes; i++)
--         {
--            float diff;
--            mode                   = &g_drm_connector->modes[i];
--
--            if (   (width  != mode->hdisplay)
--                || (height != mode->vdisplay))
--               continue;
--
--            mode_vrefresh          = drm_calc_refresh_rate(mode);
--            diff                   = fabsf(refresh_mod * mode_vrefresh - video_refresh_rate);
--
--            if (!g_drm_mode || diff < minimum_fps_diff)
--            {
--               g_drm_mode          = mode;
--               minimum_fps_diff    = diff;
+-         g_drm_mode = drm_find_mode(g_drm_connector, width, height,
+-               refresh_mod, video_refresh_rate);
 +         // on batocera, we won't guess a mode ; we want the one set by drmMode
 +         g_drm_mode = &g_drm_connector->modes[0];
 +         // batocera - set resolution
@@ -70,8 +55,11 @@ index 5b59e4c..6ecaa72 100644
 +               if(drmMode>=0 && drmMode<g_drm_connector->count_modes) {
 +                  g_drm_mode = &g_drm_connector->modes[drmMode];
 +               }
-             }
++            }
 +            fclose(fdDrmMode);
-          }
++         }
        }
     }
+ 
+    if (!g_drm_mode)
+    {

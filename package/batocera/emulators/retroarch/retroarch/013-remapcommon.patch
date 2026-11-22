@@ -1,6 +1,10 @@
+diff --git a/configuration.c b/configuration.c
+index 4d8e595ed9..d487c53b98 100644
 --- a/configuration.c
 +++ b/configuration.c
-@@ -7385,6 +7385,7 @@
+@@ -8618,10 +8618,11 @@ bool config_unload_override(void)
+ bool config_load_remap(const char *directory_input_remapping,
+       void *data)
  {
     /* final path for core-specific configuration (prefix+suffix) */
     char core_path[PATH_MAX_LENGTH];
@@ -8,7 +12,11 @@
     /* final path for game-specific configuration (prefix+suffix) */
     char game_path[PATH_MAX_LENGTH];
     /* final path for content-dir-specific configuration (prefix+suffix) */
-@@ -7408,6 +7409,7 @@
+    char content_path[PATH_MAX_LENGTH];
+    char remap_path[PATH_MAX_LENGTH];
+@@ -8641,10 +8642,11 @@ bool config_load_remap(const char *directory_input_remapping,
+    if (   (!core_name || !*core_name)
+        || (!directory_input_remapping || !*directory_input_remapping))
        return false;
  
     core_path[0]    = '\0';
@@ -16,7 +24,11 @@
     game_path[0]    = '\0';
     content_path[0] = '\0';
  
-@@ -7483,6 +7485,12 @@
+    strlcpy(remap_path, core_name, sizeof(remap_path));
+ 
+@@ -8716,10 +8718,16 @@ bool config_load_remap(const char *directory_input_remapping,
+          directory_input_remapping, remap_path,
+          core_name,
           FILE_PATH_REMAP_EXTENSION,
           sizeof(core_path));
  
@@ -29,11 +41,14 @@
     /* If a core remap file exists, load it. */
     if ((new_conf = config_file_new_from_path_to_string(core_path)))
     {
-@@ -7497,6 +7505,19 @@
+       bool ret = input_remapping_load_file(new_conf, core_path);
+       config_file_free(new_conf);
+@@ -8731,10 +8739,23 @@ bool config_load_remap(const char *directory_input_remapping,
+          msg_remap_loaded = MSG_CORE_REMAP_FILE_LOADED;
           goto success;
        }
     }
-+
+ 
 +   /* common file */
 +   if ((new_conf = config_file_new_from_path_to_string(common_path)))
 +   {
@@ -46,6 +61,9 @@
 +         goto success;
 +      }
 +   }
- 
++
     if (new_conf)
        config_file_free(new_conf);
+    new_conf = NULL;
+ 
+    return false;
