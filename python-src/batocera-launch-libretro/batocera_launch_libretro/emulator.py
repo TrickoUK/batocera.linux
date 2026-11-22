@@ -155,9 +155,9 @@ class Libretro(SpecialDecorationsMixin, Emulator):
             default_core = defaults['core']
             if defaults['emulator'] == 'libretro' and default_core and default_core != self.core:
                 _logger.warning('libretro core %s is not installed, using %s instead', self.core, default_core)
+                # deletes the setting from batocera.conf; with system.options.split=1 it only logs
                 self.config.remove_user_setting('core', self.core)
-                self.config = replace(self.config, core=default_core)
-                self.config['core'] = default_core
+                self.config = self.config.fall_back_to_core(default_core)
                 self.lr_core = load_core(self)
 
         # Load the `.info` file right away to ensure that the core is installed

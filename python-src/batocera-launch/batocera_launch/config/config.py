@@ -23,11 +23,20 @@ from __future__ import annotations
 import logging
 import xml.etree.ElementTree as ET
 from collections import ChainMap
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, ClassVar, Final, Literal, Self, cast, overload
 
 from batocera_common.dataclasses import cached_dataclass, cached_property
 from batocera_common.key_value_config import KeyValueConfig
+from batocera_common.options_tree import (
+    SELECTION_KEYS,
+    UNSET_VALUES,
+    OptionsTree,
+    Selection,
+    exact_section,
+    game_settings_name,
+    split_enabled,
+)
 from batocera_common.paths import BATOCERA_CONF
 
 from ..exceptions import MissingEmulator
@@ -36,7 +45,7 @@ from .defaults import load_defaults, load_system_defaults
 from .es_settings import ESSettings
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, KeysView, Mapping, MutableMapping, ValuesView
+    from collections.abc import Collection, Iterable, Iterator, KeysView, Mapping, MutableMapping, ValuesView
     from pathlib import Path
 
     from ..cli.arguments import Arguments
@@ -54,9 +63,10 @@ def _settings_sections(system: str, rom: Path, /) -> Iterator[str]:
     yield system
 
 
-def _system_emulators(system: str, /) -> set[str] | None:
-    # the emulators es offers for the system, the last es_systems*.cfg naming it winning; None: no file names it
-    emulators: set[str] | None = None
+def _system_emulator_cores(system: str, /) -> dict[str, list[tuple[str, bool]]] | None:
+    # the emulators es offers for the system with their (core, default) in order, the last es_systems*.cfg
+    # naming it winning; None: no file names it
+    emulators: dict[str, list[tuple[str, bool]]] | None = None
     for es_dir in (SYSTEM_ES_DIR, USER_ES_DIR):
         for path in sorted(es_dir.glob('es_systems*.cfg')):
             try:
@@ -65,8 +75,140 @@ def _system_emulators(system: str, /) -> set[str] | None:
                 continue
             for element in root.iter('system'):
                 if element.findtext('name') == system and (found := element.find('emulators')) is not None:
-                    emulators = {emulator.get('name', '') for emulator in found.iter('emulator')}
+                    emulators = {
+                        emulator.get('name', ''): [
+                            ((core.text or '').strip(), core.get('default') == 'true') for core in emulator.iter('core')
+                        ]
+                        for emulator in found.iter('emulator')
+                    }
     return emulators
+
+
+def _system_emulators(system: str, /) -> set[str] | None:
+    # the emulators es offers for the system, the last es_systems*.cfg naming it winning; None: no file names it
+    if (emulators := _system_emulator_cores(system)) is None:
+        return None
+    return set(emulators)
+
+
+def _default_core(cores: list[tuple[str, bool]], /) -> str:
+    # as es SystemData::getDefaultCore(): the default="true" core, else the first one
+    for core, default in cores:
+        if default:
+            return core
+    return cores[0][0] if cores else ''
+
+
+def _available(
+    selection: Selection,
+    offered: Mapping[str, list[tuple[str, bool]]] | None,
+    system_defaults: Mapping[str, Any],
+    /,
+) -> Selection | None:
+    """The selection with its core filled in when this image can run it, as es checks it (FileData::getCore())."""
+    if offered is None:
+        # no es_systems*.cfg names the system, nothing to check against
+        core = selection.core
+        if not core and selection.emulator == system_defaults.get('emulator'):
+            core = system_defaults.get('core') or ''
+        return Selection(selection.emulator, core)
+
+    if (cores := offered.get(selection.emulator)) is None:
+        return None
+
+    if not selection.core:
+        return Selection(selection.emulator, _default_core(cores))
+
+    if cores and selection.core not in {core for core, _ in cores}:
+        return None
+
+    return selection
+
+
+@dataclass(frozen=True, slots=True)
+class ResolvedSelection:
+    emulator: str
+    core: str
+    emulator_forced: bool
+    core_forced: bool
+    source: str
+
+
+def _local_pin(settings: Mapping[str, str], default_emulator: str, /) -> Selection | None:
+    emulator = settings.get('emulator', '')
+    core = settings.get('core', '')
+    emulator = '' if emulator in UNSET_VALUES else emulator
+    core = '' if core in UNSET_VALUES else core
+
+    if not emulator:
+        if not core:
+            return None
+        # a core alone goes with the image's default emulator, as in the flat scheme
+        emulator = default_emulator
+
+    return Selection.parse(f'{emulator}/{core}' if core else emulator)
+
+
+def resolve_selection(
+    system: str,
+    candidates: Iterable[tuple[str, Selection | None]],
+    offered: Mapping[str, list[tuple[str, bool]]] | None,
+    system_defaults: Mapping[str, Any],
+    /,
+    *,
+    unavailable: Collection[tuple[str, str]] = (),
+) -> ResolvedSelection:
+    """Pick the first candidate this image can run; a ``None`` candidate is ``auto`` and stops the search.
+
+    Unavailable candidates are skipped and logged, nothing is ever written back.
+    """
+    for source, candidate in candidates:
+        if candidate is None:
+            break
+
+        if (resolved := _available(candidate, offered, system_defaults)) is None or (
+            resolved.emulator,
+            resolved.core,
+        ) in unavailable:
+            _logger.warning('%s: %s (%s) is not available here, skipping it', system, candidate, source)
+            continue
+
+        return ResolvedSelection(resolved.emulator, resolved.core, True, bool(candidate.core), source)
+
+    return ResolvedSelection(
+        system_defaults['emulator'], system_defaults.get('core') or '', False, False, 'image default'
+    )
+
+
+def _split_candidates(
+    game_local: Mapping[str, str],
+    folder_local: Mapping[str, str],
+    system_local: Mapping[str, str],
+    tree: OptionsTree,
+    default_emulator: str,
+    /,
+) -> Iterator[tuple[str, Selection | None]]:
+    # batocera.conf game > synced game choice > batocera.conf folder rule > batocera.conf system
+    # > synced system list > image default (when the list runs out or reaches auto)
+    if (pin := _local_pin(game_local, default_emulator)) is not None:
+        yield 'batocera.conf game setting', pin
+
+    if (choice := tree.game_choice()) is not None:
+        yield 'game _selection.conf', choice
+
+    if (pin := _local_pin(folder_local, default_emulator)) is not None:
+        yield 'batocera.conf folder rule', pin
+
+    if (pin := _local_pin(system_local, default_emulator)) is not None:
+        yield 'batocera.conf system setting', pin
+
+    for entry in tree.system_order():
+        yield 'system _selection.conf', entry
+
+
+def _local_layer(settings: Mapping[str, str], /) -> dict[str, str]:
+    # batocera.conf layers in the split chain; emulator/core there only take part in the selection
+    return {key: value for key, value in settings.items() if value not in UNSET_VALUES and key not in SELECTION_KEYS}
 
 
 type UIMode = Literal['Full', 'Kiosk', 'Kid']
@@ -199,6 +341,11 @@ class SystemConfig(Config):
         object.__setattr__(self, 'use_spinners', self.get_bool('use_spinners'))
 
     def remove_user_setting(self, key: str, value: str, /) -> None:
+        if self.options_split:
+            # shared options must not change because this box lacks something; ignore, don't delete
+            _logger.info('ignoring %s=%s for %s here, leaving the setting in place', key, value, self.system)
+            return
+
         names = {f'{section}.{key}' for section in _settings_sections(self.system, self.rom)}
         lines = BATOCERA_CONF.read_text(encoding='latin1').splitlines(keepends=True)
         kept = [
@@ -233,10 +380,30 @@ class SystemConfig(Config):
 
         return Config(render_data)
 
+    @property
+    def options_split(self) -> bool:
+        return split_enabled(self.user_config)
+
+    def fall_back_to_core(self, core: str, /) -> Self:
+        """This config with another core of the same emulator, for a core that turns out not to be installed."""
+        if not self.options_split:
+            config = replace(self, core=core)
+            config['core'] = core
+            return config
+
+        # the options files follow the core that really runs
+        return type(self).load(
+            self.cli_args,
+            _fallback=ResolvedSelection(self.emulator, core, self.emulator_forced, self.core_forced, 'fallback'),
+        )
+
     @classmethod
-    def load(cls, args: Arguments, /) -> Self:
+    def load(cls, args: Arguments, /, *, _fallback: ResolvedSelection | None = None) -> Self:
         # load configuration from batocera.conf
         user_config = KeyValueConfig(BATOCERA_CONF)
+
+        if split_enabled(user_config):
+            return cls._load_split(args, user_config, _fallback)
 
         rom = args.rom
 
@@ -245,31 +412,11 @@ class SystemConfig(Config):
         user_settings = ChainMap(system_settings, global_settings)
         system_defaults = load_system_defaults(args.system)
 
-        # A few emulators have config options named "language", so "system.language" is chosen
-        # in order to prevent conflicts with config options from es_features.yaml
-        language = user_config.get('system.language')
-
-        data = ChainMap[str, Any](
-            {},
-            user_settings,
-            {'system.language': language} if language is not None else {},
-            {f'controllers.{key}': value for key, value in user_config.section_items('controllers')},
-            {f'display.{key}': value for key, value in user_config.section_items('display', keep_defaults=True)},
-            # read the configuration from the batocera-launch defaults files
-            system_defaults,
-        )
+        data = cls._data(user_config, user_settings, system_defaults, {})
 
         if 'emulator' not in data or not data['emulator']:
             _logger.error('no emulator defined. exiting.')
             raise MissingEmulator
-
-        es_settings = ESSettings.load()
-
-        show_fps = es_settings.get_bool('DrawFramerate')
-
-        ui_mode = cast('UIMode', es_settings.get_str('UIMode', 'Full'))
-        if ui_mode not in ('Full', 'Kiosk', 'Kid'):
-            ui_mode = 'Full'
 
         emulator = data['emulator']
         core = data.get('core', None)
@@ -298,6 +445,141 @@ class SystemConfig(Config):
         if args.core is not None:
             core = args.core
             core_forced = True
+
+        return cls._finish(
+            args,
+            data,
+            user_config=user_config,
+            system_settings=system_settings,
+            global_settings=global_settings,
+            system_defaults=system_defaults,
+            emulator=emulator,
+            emulator_forced=emulator_forced,
+            core=core,
+            core_forced=core_forced,
+        )
+
+    @staticmethod
+    def _data(
+        user_config: KeyValueConfig,
+        user_settings: MutableMapping[str, Any],
+        system_defaults: MutableMapping[str, Any],
+        top: dict[str, Any],
+        /,
+    ) -> ChainMap[str, Any]:
+        # A few emulators have config options named "language", so "system.language" is chosen
+        # in order to prevent conflicts with config options from es_features.yaml
+        language = user_config.get('system.language')
+
+        return ChainMap[str, Any](
+            top,
+            user_settings,
+            {'system.language': language} if language is not None else {},
+            {f'controllers.{key}': value for key, value in user_config.section_items('controllers')},
+            {f'display.{key}': value for key, value in user_config.section_items('display', keep_defaults=True)},
+            # read the configuration from the batocera-launch defaults files
+            system_defaults,
+        )
+
+    @classmethod
+    def _load_split(cls, args: Arguments, user_config: KeyValueConfig, fallback: ResolvedSelection | None, /) -> Self:
+        # system.options.split=1: per-system/per-game options come from the options tree, batocera.conf
+        # entries at the same level win over it (local to this box); see batocera_common.options_tree
+        system = args.system
+        rom = args.rom
+        system_defaults = load_system_defaults(system)
+        default_emulator = system_defaults.get('emulator') or ''
+        global_settings = user_config.section('global')
+
+        # exact names: KeyValueConfig.section() lets differently punctuated rom names share settings
+        game_local = exact_section(user_config, f'{system}["{game_settings_name(rom.name)}"]')
+        folder_local = user_config.section(f'{system}.folder["{rom.parent}"]')
+        system_local = user_config.section(system)
+        tree = OptionsTree(system, rom.name)
+        offered = _system_emulator_cores(system)
+
+        # pass 1: which emulator/core runs
+        if fallback is not None:
+            resolved = fallback
+        else:
+            if not default_emulator:
+                _logger.error('no emulator defined. exiting.')
+                raise MissingEmulator
+
+            candidates = _split_candidates(game_local, folder_local, system_local, tree, default_emulator)
+            resolved = resolve_selection(system, candidates, offered, system_defaults)
+
+            if args.emulator is not None and args.emulator != resolved.emulator:
+                core = ''
+                if offered is not None and (cores := offered.get(args.emulator)) is not None:
+                    core = _default_core(cores)
+                elif args.emulator == default_emulator:
+                    core = system_defaults.get('core') or ''
+                resolved = ResolvedSelection(args.emulator, core, True, resolved.core_forced, 'command line')
+            elif args.emulator is not None:
+                resolved = replace(resolved, emulator_forced=True, source='command line')
+
+            if args.core is not None:
+                resolved = replace(resolved, core=args.core, core_forced=True)
+
+        _logger.debug('%s: running %s/%s (%s)', system, resolved.emulator, resolved.core, resolved.source)
+
+        # pass 2: the options chain for that emulator/core, first match wins
+        game_core, game_any = tree.game_layers(resolved.emulator, resolved.core)
+        system_core, system_any = tree.system_layers(resolved.emulator, resolved.core)
+        system_settings = ChainMap(
+            _local_layer(game_local),
+            game_core,
+            game_any,
+            _local_layer(folder_local),
+            _local_layer(system_local),
+            system_core,
+            system_any,
+        )
+        user_settings = ChainMap(system_settings, global_settings)
+
+        data = cls._data(
+            user_config, user_settings, system_defaults, {'emulator': resolved.emulator, 'core': resolved.core}
+        )
+
+        return cls._finish(
+            args,
+            data,
+            user_config=user_config,
+            system_settings=system_settings,
+            global_settings=global_settings,
+            system_defaults=system_defaults,
+            emulator=resolved.emulator,
+            emulator_forced=resolved.emulator_forced,
+            core=resolved.core or None,
+            core_forced=resolved.core_forced,
+        )
+
+    @classmethod
+    def _finish(
+        cls,
+        args: Arguments,
+        data: ChainMap[str, Any],
+        /,
+        *,
+        user_config: KeyValueConfig,
+        system_settings: Mapping[str, str],
+        global_settings: Mapping[str, str],
+        system_defaults: Mapping[str, Any],
+        emulator: str,
+        emulator_forced: bool,
+        core: str | None,
+        core_forced: bool,
+    ) -> Self:
+        rom = args.rom
+
+        es_settings = ESSettings.load()
+
+        show_fps = es_settings.get_bool('DrawFramerate')
+
+        ui_mode = cast('UIMode', es_settings.get_str('UIMode', 'Full'))
+        if ui_mode not in ('Full', 'Kiosk', 'Kid'):
+            ui_mode = 'Full'
 
         if 'use_guns' not in data and args.lightgun:
             data['use_guns'] = True
