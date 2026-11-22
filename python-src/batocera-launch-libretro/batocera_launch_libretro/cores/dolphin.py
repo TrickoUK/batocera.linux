@@ -141,8 +141,25 @@ class Dolphin(Core):
         # Widescreen Hack
         core_options.set_from_config('dolphin_widescreen_hack', 'wii_widescreen_hack', default='disabled')
 
-        # Shader Compilation Mode
-        core_options.set_from_config('dolphin_shader_compilation_mode', 'wii_shader_mode', default='0')
+        # Shader Compilation Mode (default: the core's Async UberShaders, no stutter)
+        core_options.set_from_config('dolphin_shader_compilation_mode', 'wii_shader_mode', default='2')
+        core_options.set_from_config('dolphin_wait_for_shaders', 'wii_wait_for_shaders', default='disabled')
+        core_options.set_from_config('dolphin_shader_cache', 'wii_shader_cache', default='disabled')
+
+        # CPU / timing (defaults are the core's)
+        core_options.set_from_config('dolphin_cpu_clock_rate', 'wii_cpu_clock', default='1.00')
+        core_options.set_from_config('dolphin_main_cpu_thread', 'wii_dual_core', default='enabled')
+        core_options.set_from_config('dolphin_sync_gpu', 'wii_sync_gpu', default='disabled')
+        core_options.set_from_config('dolphin_fast_disc_speed', 'wii_fast_disc', default='disabled')
+
+        # Graphics (defaults are the core's; a game's own settings still win over these)
+        core_options.set_from_config('dolphin_texture_cache_accuracy', 'wii_texture_cache', default='128')
+        core_options.set_from_config('dolphin_force_texture_filtering_mode', 'wii_texture_filtering', default='0')
+        core_options.set_from_config('dolphin_pixel_lighting', 'wii_pixel_lighting', default='disabled')
+        core_options.set_from_config('dolphin_vertex_rounding', 'wii_vertex_rounding', default='disabled')
+        core_options.set_from_config('dolphin_disable_copy_filter', 'wii_disable_copy_filter', default='enabled')
+        core_options.set_from_config('dolphin_bbox_enabled', 'wii_bbox', default='disabled')
+        core_options.set_from_config('dolphin_immediate_xfb', 'wii_immediate_xfb', default='disabled')
 
         # Light gun
         core_options.set('dolphin_ir_mode', '3' if self.config.use_guns and self.guns else '1')

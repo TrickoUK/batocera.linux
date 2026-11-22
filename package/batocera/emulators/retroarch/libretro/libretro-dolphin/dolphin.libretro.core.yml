@@ -16,6 +16,7 @@ custom_features:
       4x 1440p (2560x2112): 4
       5x (3200x2640): 5
       6x 4K (3840x3168): 6
+      8x 5K (5120x4224): 8
   wii_language:
     prompt: LANGUAGE
     description: Wii NAND's language setting.
@@ -38,13 +39,111 @@ custom_features:
       'On': enabled
   wii_shader_mode:
     group: ADVANCED OPTIONS
-    prompt: UBERSHADERS
-    description: May not work well on all hardware. Hybrid is preferred, where supported.
+    prompt: SHADER COMPILATION
+    description: Async (UberShaders) draws with ubershaders while each pipeline builds in the background, so no compilation stutter. Synchronous stutters the first time an effect is drawn.
     choices:
-      No Ubershaders: 0
-      Exclusive Ubershaders: 1
-      Hybrid Ubershaders: 2
-      Skip Drawing: 3
+      Async UberShaders (Hybrid, Default): 2
+      Sync UberShaders (Exclusive): 1
+      Synchronous (No UberShaders): 0
+      Async Skip Drawing: 3
+  wii_wait_for_shaders:
+    group: ADVANCED OPTIONS
+    prompt: COMPILE SHADERS BEFORE STARTING
+    description: Build the ubershaders and known pipelines before the game starts. Longer start, fewer hitches early on.
+    choices:
+      'Off (Default)': disabled
+      'On': enabled
+  wii_shader_cache:
+    group: ADVANCED OPTIONS
+    prompt: SHADER CACHE
+    description: Keep compiled pipelines on disk and load them next time. Shortens starting a game.
+    choices:
+      'Off (Default)': disabled
+      'On': enabled
+  wii_cpu_clock:
+    group: ADVANCED OPTIONS
+    prompt: CPU CLOCK (OVERCLOCK)
+    description: Emulated CPU speed. Above 100% can smooth games that drop frames on real hardware; below saves host CPU. May break timing.
+    choices:
+      50%: '0.50'
+      70%: '0.70'
+      100% (Default): '1.00'
+      150%: '1.50'
+      200%: '2.00'
+      250%: '2.50'
+      300%: '3.00'
+  wii_dual_core:
+    group: ADVANCED OPTIONS
+    prompt: DUAL CORE
+    description: Run the GPU on its own thread. Much faster; turn off only for games that crash or desync with it.
+    choices:
+      'On (Default)': enabled
+      'Off': disabled
+  wii_sync_gpu:
+    group: ADVANCED OPTIONS
+    prompt: SYNCHRONIZE GPU THREAD
+    description: Keeps the dual-core GPU thread in step with the CPU. Fixes random freezes in some games at a speed cost.
+    choices:
+      'Off (Default)': disabled
+      'On': enabled
+  wii_fast_disc:
+    group: ADVANCED OPTIONS
+    prompt: SPEED UP DISC TRANSFER
+    description: Reduce loading times. Can break some games.
+    choices:
+      'Off (Default)': disabled
+      'On': enabled
+  wii_texture_cache:
+    group: ADVANCED OPTIONS
+    prompt: TEXTURE CACHE ACCURACY
+    description: Safe fixes textures that change without the cache noticing (some text and videos), at a speed cost.
+    choices:
+      Fast (Default): 128
+      Middle: 512
+      Safe: 0
+  wii_texture_filtering:
+    group: ADVANCED OPTIONS
+    prompt: TEXTURE FILTERING
+    description: Override the game's texture filtering.
+    choices:
+      Default: 0
+      Nearest (Sharp): 1
+      Linear (Smooth): 2
+  wii_pixel_lighting:
+    group: ADVANCED OPTIONS
+    prompt: PER-PIXEL LIGHTING
+    description: Enhancement. Lighting per pixel instead of per vertex. Costs GPU.
+    choices:
+      'Off (Default)': disabled
+      'On': enabled
+  wii_vertex_rounding:
+    group: ADVANCED OPTIONS
+    prompt: VERTEX ROUNDING
+    description: Fixes lines and gaps in 2D elements at higher resolutions.
+    choices:
+      'Off (Default)': disabled
+      'On': enabled
+  wii_disable_copy_filter:
+    group: ADVANCED OPTIONS
+    prompt: DISABLE COPY FILTER
+    description: Removes the blur some games apply to the picture. Off is the console's look.
+    choices:
+      'On (Default)': enabled
+      'Off': disabled
+  wii_bbox:
+    group: ADVANCED OPTIONS
+    prompt: BOUNDING BOX
+    description: Emulate the bounding box hardware (Paper Mario TTYD, Super Paper Mario). Game settings turn it on where needed.
+    choices:
+      'Off (Default)': disabled
+      'On': enabled
+  wii_immediate_xfb:
+    group: ADVANCED OPTIONS
+    prompt: IMMEDIATE XFB
+    description: Show frames as soon as the game makes them. Less input lag; may glitch some games.
+    choices:
+      'Off (Default)': disabled
+      'On': enabled
   wii_anisotropic:
     group: ADVANCED OPTIONS
     prompt: ANISOTROPIC FILTERING
