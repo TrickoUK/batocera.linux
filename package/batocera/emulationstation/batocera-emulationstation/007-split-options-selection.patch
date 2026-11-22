@@ -1,6 +1,6 @@
 diff -ruN a/es-app/src/FileData.cpp b/es-app/src/FileData.cpp
---- a/es-app/src/FileData.cpp	2026-11-22 14:18:59.290613220 +0000
-+++ b/es-app/src/FileData.cpp	2026-11-22 14:18:59.292387910 +0000
+--- a/es-app/src/FileData.cpp	2026-11-22 15:06:29.354816311 +0000
++++ b/es-app/src/FileData.cpp	2026-11-22 15:06:29.356423279 +0000
 @@ -115,6 +115,15 @@
  }
  
@@ -68,8 +68,8 @@ diff -ruN a/es-app/src/FileData.cpp b/es-app/src/FileData.cpp
  		return value;
  
 diff -ruN a/es-app/src/guis/GuiMenu.cpp b/es-app/src/guis/GuiMenu.cpp
---- a/es-app/src/guis/GuiMenu.cpp	2026-11-22 14:18:59.298614303 +0000
-+++ b/es-app/src/guis/GuiMenu.cpp	2026-11-22 14:18:59.301928257 +0000
+--- a/es-app/src/guis/GuiMenu.cpp	2026-11-22 15:06:29.363063705 +0000
++++ b/es-app/src/guis/GuiMenu.cpp	2026-11-22 15:06:29.365236047 +0000
 @@ -2422,7 +2422,8 @@
  		return;
  	}
@@ -187,8 +187,8 @@ diff -ruN a/es-app/src/guis/GuiMenu.cpp b/es-app/src/guis/GuiMenu.cpp
  				fileData->setEmulator(newEmul);
  				fileData->setCore(newCore);
 diff -ruN a/es-app/src/SystemData.cpp b/es-app/src/SystemData.cpp
---- a/es-app/src/SystemData.cpp	2026-11-22 14:18:59.280257292 +0000
-+++ b/es-app/src/SystemData.cpp	2026-11-22 14:18:59.283084886 +0000
+--- a/es-app/src/SystemData.cpp	2026-11-22 15:06:29.346212724 +0000
++++ b/es-app/src/SystemData.cpp	2026-11-22 15:06:29.347782872 +0000
 @@ -879,9 +879,12 @@
  }
  
@@ -450,8 +450,8 @@ diff -ruN a/es-app/src/SystemData.cpp b/es-app/src/SystemData.cpp
  {
  	// Seeking default="true" attribute
 diff -ruN a/es-app/src/SystemData.h b/es-app/src/SystemData.h
---- a/es-app/src/SystemData.h	2026-11-22 14:18:59.270860623 +0000
-+++ b/es-app/src/SystemData.h	2026-11-22 14:18:59.272559412 +0000
+--- a/es-app/src/SystemData.h	2026-11-22 15:06:29.337410856 +0000
++++ b/es-app/src/SystemData.h	2026-11-22 15:06:29.339234347 +0000
 @@ -198,6 +198,13 @@
  	std::string getDefaultEmulator();
  	std::string getDefaultCore(const std::string emulatorName = "");

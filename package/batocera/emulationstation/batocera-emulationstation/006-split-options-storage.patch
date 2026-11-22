@@ -1,6 +1,6 @@
 diff -ruN a/es-core/src/SystemConf.cpp b/es-core/src/SystemConf.cpp
---- a/es-core/src/SystemConf.cpp	2026-11-22 14:18:59.253921124 +0000
-+++ b/es-core/src/SystemConf.cpp	2026-11-22 14:18:59.256058291 +0000
+--- a/es-core/src/SystemConf.cpp	2026-11-22 15:06:29.321763429 +0000
++++ b/es-core/src/SystemConf.cpp	2026-11-22 15:06:29.323652974 +0000
 @@ -12,6 +12,11 @@
  #include <string>
  #include <iostream>
@@ -81,7 +81,7 @@ diff -ruN a/es-core/src/SystemConf.cpp b/es-core/src/SystemConf.cpp
  	if (confMap.count(name) == 0 || confMap[name] != value)
  	{
  		confMap[name] = value;
-@@ -276,4 +312,442 @@
+@@ -276,4 +312,484 @@
  bool SystemConf::getIncrementalSaveStatesUseCurrentSlot()
  {
  	return SystemConf::getInstance()->get("global.incrementalsavestates") == "2";
@@ -107,13 +107,57 @@ diff -ruN a/es-core/src/SystemConf.cpp b/es-core/src/SystemConf.cpp
 +	return !name.empty() && name != "." && name != ".." && name.find('/') == std::string::npos && name.find('\0') == std::string::npos;
 +}
 +
-+static long long getFileMTime(const std::string& path)
++static void readFileSignature(const std::string& path, bool& exists, long long& mtime, long long& size, unsigned long long& inode)
 +{
 +	struct stat st;
-+	if (stat(path.c_str(), &st) != 0 || !S_ISREG(st.st_mode))
-+		return 0;
++	exists = stat(path.c_str(), &st) == 0 && S_ISREG(st.st_mode);
++	mtime = exists ? (long long)st.st_mtim.tv_sec * 1000000000LL + st.st_mtim.tv_nsec : 0;
++	size = exists ? (long long)st.st_size : 0;
++	inode = exists ? (unsigned long long)st.st_ino : 0;
++}
 +
-+	return (long long)st.st_mtim.tv_sec * 1000000000LL + st.st_mtim.tv_nsec;
++// key=value lines, first '=' only; comments, blank and malformed lines are skipped
++static std::map<std::string, std::string> readOptionsFile(const std::string& path)
++{
++	std::map<std::string, std::string> values;
++
++	std::ifstream in(path);
++	if (!in.is_open())
++		return values;
++
++	std::string line;
++	int number = 0;
++	while (std::getline(in, line))
++	{
++		number++;
++
++		std::string trimmed = Utils::String::trim(line);
++		if (trimmed.empty() || trimmed[0] == '#' || trimmed[0] == ';')
++			continue;
++
++		auto idx = trimmed.find('=');
++		std::string key = idx == std::string::npos ? "" : Utils::String::trim(trimmed.substr(0, idx));
++		if (key.empty() || key.find_first_of(" \t") != std::string::npos)
++		{
++			LOG(LogWarning) << "SystemConf: " << path << ":" << number << ": malformed line ignored";
++			continue;
++		}
++
++		values[key] = Utils::String::trim(trimmed.substr(idx + 1));
++	}
++
++	return values;
++}
++
++static void applyPending(std::map<std::string, std::string>& values, const std::map<std::string, std::string>& pending)
++{
++	for (auto& kv : pending)
++	{
++		if (kv.second.empty())
++			values.erase(kv.first);
++		else
++			values[kv.first] = kv.second;
++	}
 +}
 +
 +static bool createDirectories(const std::string& path)
@@ -212,55 +256,26 @@ diff -ruN a/es-core/src/SystemConf.cpp b/es-core/src/SystemConf.cpp
 +	return scope;
 +}
 +
-+SystemConf::OptionsFile& SystemConf::getOptionsFile(const std::string& path)
++SystemConf::OptionsFile& SystemConf::getOptionsFileLocked(const std::string& path, bool forceCheck)
 +{
 +	auto& file = mOptionsFiles[path];
 +
 +	unsigned int now = SDL_GetTicks();
-+	if (file.loaded && (file.dirty || now - file.lastCheck < 2000))
++	if (file.loaded && !forceCheck && now - file.lastCheck < 2000)
 +		return file;
 +
 +	file.lastCheck = now;
 +
-+	long long mtime = getFileMTime(path);
-+	if (file.loaded && mtime == file.mtime)
++	FileSignature signature;
++	readFileSignature(path, signature.exists, signature.mtime, signature.size, signature.inode);
++	if (file.loaded && signature == file.signature)
 +		return file;
 +
-+	// first read, or the file changed on disk (another box synced it)
-+	file.values.clear();
-+	file.mtime = mtime;
++	// first read, or the file changed on disk (another box synced it): keep our pending changes on top
++	file.values = signature.exists ? readOptionsFile(path) : std::map<std::string, std::string>();
++	applyPending(file.values, file.pending);
++	file.signature = signature;
 +	file.loaded = true;
-+
-+	if (mtime == 0)
-+		return file;
-+
-+	std::ifstream in(path);
-+	if (!in.is_open())
-+	{
-+		LOG(LogWarning) << "SystemConf: cannot read " << path;
-+		return file;
-+	}
-+
-+	std::string line;
-+	int number = 0;
-+	while (std::getline(in, line))
-+	{
-+		number++;
-+
-+		std::string trimmed = Utils::String::trim(line);
-+		if (trimmed.empty() || trimmed[0] == '#' || trimmed[0] == ';')
-+			continue;
-+
-+		auto idx = trimmed.find('=');
-+		std::string key = idx == std::string::npos ? "" : Utils::String::trim(trimmed.substr(0, idx));
-+		if (key.empty() || key.find_first_of(" \t") != std::string::npos)
-+		{
-+			LOG(LogWarning) << "SystemConf: " << path << ":" << number << ": malformed line ignored";
-+			continue;
-+		}
-+
-+		file.values[key] = Utils::String::trim(trimmed.substr(idx + 1));
-+	}
 +
 +	return file;
 +}
@@ -270,7 +285,9 @@ diff -ruN a/es-core/src/SystemConf.cpp b/es-core/src/SystemConf.cpp
 +	if (path.empty())
 +		return "";
 +
-+	auto& file = getOptionsFile(path);
++	std::lock_guard<std::mutex> lock(mOptionsLock);
++
++	auto& file = getOptionsFileLocked(path);
 +	auto it = file.values.find(key);
 +	if (it == file.values.cend())
 +		return "";
@@ -278,58 +295,81 @@ diff -ruN a/es-core/src/SystemConf.cpp b/es-core/src/SystemConf.cpp
 +	return it->second;
 +}
 +
-+void SystemConf::setOptionsFileValue(const std::string& path, const std::string& key, const std::string& value)
++bool SystemConf::setOptionsFileValue(const std::string& path, const std::string& key, const std::string& value)
 +{
 +	if (path.empty())
-+		return;
++		return false;
 +
-+	auto& file = getOptionsFile(path);
++	std::lock_guard<std::mutex> lock(mOptionsLock);
++
++	auto& file = getOptionsFileLocked(path);
 +	auto it = file.values.find(key);
++	std::string current = it == file.values.cend() ? "" : it->second;
++
++	if (current == value)
++		return false;
++
++	file.pending[key] = value;
 +
 +	if (value.empty())
-+	{
-+		if (it != file.values.cend())
-+		{
-+			file.values.erase(it);
-+			file.dirty = true;
-+		}
-+	}
-+	else if (it == file.values.cend() || it->second != value)
-+	{
++		file.values.erase(key);
++	else
 +		file.values[key] = value;
-+		file.dirty = true;
-+	}
++
++	return true;
 +}
 +
 +bool SystemConf::saveOptionsFiles()
 +{
++	std::lock_guard<std::mutex> lock(mOptionsLock);
++
 +	bool changed = false;
 +
 +	for (auto& it : mOptionsFiles)
 +	{
 +		const std::string& path = it.first;
 +		auto& file = it.second;
-+		if (!file.dirty)
++		if (file.pending.empty())
 +			continue;
 +
-+		file.dirty = false;
++		// like saveSystemConf(): re-read the file now and apply only our changed keys, so a change
++		// another box synced in meanwhile survives
++		FileSignature onDisk;
++		readFileSignature(path, onDisk.exists, onDisk.mtime, onDisk.size, onDisk.inode);
 +
-+		if (file.values.empty())
++		std::map<std::string, std::string> values;
++		std::string diskContent;
++		if (onDisk.exists)
 +		{
-+			if (unlink(path.c_str()) == 0)
++			values = readOptionsFile(path);
++			diskContent = Utils::FileSystem::readAllText(path);
++		}
++
++		applyPending(values, file.pending);
++		file.pending.clear();
++		file.values = values;
++		file.loaded = true;
++		file.lastCheck = SDL_GetTicks();
++
++		if (values.empty())
++		{
++			if (onDisk.exists && unlink(path.c_str()) == 0)
 +			{
 +				LOG(LogInfo) << "SystemConf: removed " << path;
 +				rmdir(Utils::FileSystem::getParent(path).c_str()); // only succeeds if that left it empty
 +				changed = true;
 +			}
 +
-+			file.mtime = 0;
++			readFileSignature(path, file.signature.exists, file.signature.mtime, file.signature.size, file.signature.inode);
 +			continue;
 +		}
 +
-+		std::string content = formatOptionsFile(file.values);
-+		if (getFileMTime(path) != 0 && Utils::FileSystem::readAllText(path) == content)
++		std::string content = formatOptionsFile(values);
++		if (onDisk.exists && diskContent == content)
++		{
++			file.signature = onDisk;
 +			continue;
++		}
 +
 +		std::string dir = Utils::FileSystem::getParent(path);
 +		if (!createDirectories(dir))
@@ -359,7 +399,7 @@ diff -ruN a/es-core/src/SystemConf.cpp b/es-core/src/SystemConf.cpp
 +			continue;
 +		}
 +
-+		file.mtime = getFileMTime(path);
++		readFileSignature(path, file.signature.exists, file.signature.mtime, file.signature.size, file.signature.inode);
 +		changed = true;
 +	}
 +
@@ -391,6 +431,7 @@ diff -ruN a/es-core/src/SystemConf.cpp b/es-core/src/SystemConf.cpp
 +bool SystemConf::setRoutedOption(const std::string& name, OptionScope scope, const std::string& system, const std::string& gameName, const std::string& option, const std::string& value, std::string emulator, std::string core)
 +{
 +	bool unset = value.empty() || value == "auto";
++	bool changed = false;
 +
 +	// a batocera.conf line is a local override: keep editing it there
 +	if (hasLocal(name))
@@ -400,10 +441,11 @@ diff -ruN a/es-core/src/SystemConf.cpp b/es-core/src/SystemConf.cpp
 +		{
 +			local->second = value;
 +			changedConf.insert(name);
++			changed = true;
 +		}
 +
 +		if (!unset)
-+			return true;
++			return changed;
 +	}
 +
 +	if (emulator.empty())
@@ -419,21 +461,21 @@ diff -ruN a/es-core/src/SystemConf.cpp b/es-core/src/SystemConf.cpp
 +	if (unset)
 +	{
 +		// AUTO: no value left at this level for the core that runs
-+		setOptionsFileValue(corePath, option, "");
-+		setOptionsFileValue(anyPath, option, "");
-+		return true;
++		changed = setOptionsFileValue(corePath, option, "") || changed;
++		changed = setOptionsFileValue(anyPath, option, "") || changed;
++		return changed;
 +	}
 +
 +	if (!corePath.empty() && mOptionsRouter->isCoreSpecificOption(system, emulator, core, option))
-+		setOptionsFileValue(corePath, option, value);
++		changed = setOptionsFileValue(corePath, option, value) || changed;
 +	else
 +	{
-+		setOptionsFileValue(anyPath, option, value);
++		changed = setOptionsFileValue(anyPath, option, value) || changed;
 +		// don't leave a value in this core's file that would hide the shared one
-+		setOptionsFileValue(corePath, option, "");
++		changed = setOptionsFileValue(corePath, option, "") || changed;
 +	}
 +
-+	return true;
++	return changed;
 +}
 +
 +std::string SystemConf::getOption(const std::string& name, const std::string& emulator, const std::string& core)
@@ -527,13 +569,14 @@ diff -ruN a/es-core/src/SystemConf.cpp b/es-core/src/SystemConf.cpp
 +	return Utils::String::join(result, " ");
 +}
 diff -ruN a/es-core/src/SystemConf.h b/es-core/src/SystemConf.h
---- a/es-core/src/SystemConf.h	2026-11-22 14:18:59.243288340 +0000
-+++ b/es-core/src/SystemConf.h	2026-11-22 14:18:59.245679641 +0000
-@@ -6,6 +6,22 @@
+--- a/es-core/src/SystemConf.h	2026-11-22 15:06:29.311547745 +0000
++++ b/es-core/src/SystemConf.h	2026-11-22 15:06:29.314003846 +0000
+@@ -6,6 +6,23 @@
  #include <map>
  #include <set>
  #include <vector>
 +#include <functional>
++#include <mutex>
 +
 +// system.options.split=1: per-system/per-game options live in /userdata/system/options
 +// (see batocera_common.options_tree in batocera-launch). es-app tells SystemConf which names are
@@ -552,7 +595,7 @@ diff -ruN a/es-core/src/SystemConf.h b/es-core/src/SystemConf.h
  
  class SystemConf 
  {
-@@ -25,7 +41,57 @@
+@@ -25,7 +42,71 @@
  	bool getBool(const std::string &name, bool defaultValue = false);
  	bool setBool(const std::string &name, bool value);
  
@@ -570,7 +613,8 @@ diff -ruN a/es-core/src/SystemConf.h b/es-core/src/SystemConf.h
 +
 +	// raw access to one options file (exact path, as returned above)
 +	std::string getOptionsFileValue(const std::string& path, const std::string& key);
-+	void setOptionsFileValue(const std::string& path, const std::string& key, const std::string& value);
++	// records a pending change ("" erases the key); returns whether the value changed
++	bool setOptionsFileValue(const std::string& path, const std::string& key, const std::string& value);
 +
 +	// _selection.conf helpers: "emulator/core" or "emulator" entries; false for auto, empty or bad
 +	static bool parseSelectionEntry(const std::string& entry, std::string& emulator, std::string& core);
@@ -583,21 +627,33 @@ diff -ruN a/es-core/src/SystemConf.h b/es-core/src/SystemConf.h
 +	bool hasLocal(const std::string& name) { auto it = confMap.find(name); return it != confMap.cend() && !it->second.empty() && it->second != "auto"; }
 +
  private:
++	struct FileSignature
++	{
++		FileSignature() : exists(false), mtime(0), size(0), inode(0) { }
++		bool operator==(const FileSignature& o) const { return exists == o.exists && mtime == o.mtime && size == o.size && inode == o.inode; }
++
++		bool exists;
++		long long mtime;
++		long long size;
++		unsigned long long inode;
++	};
++
 +	struct OptionsFile
 +	{
-+		OptionsFile() : loaded(false), dirty(false), mtime(0), lastCheck(0) { }
++		OptionsFile() : loaded(false), lastCheck(0) { }
 +
-+		std::map<std::string, std::string> values;
++		std::map<std::string, std::string> values;   // what is on disk, with the pending changes applied
++		std::map<std::string, std::string> pending;  // changed keys not saved yet; "" = erase
 +		bool loaded;
-+		bool dirty;
-+		long long mtime;
++		FileSignature signature;
 +		unsigned int lastCheck;
 +	};
 +
 +	enum class OptionScope { None, System, Game };
 +
 +	OptionScope parseOptionName(const std::string& name, std::string& system, std::string& gameName, std::string& option);
-+	OptionsFile& getOptionsFile(const std::string& path);
++	// callers hold mOptionsLock; never held across router calls
++	OptionsFile& getOptionsFileLocked(const std::string& path, bool forceCheck = false);
 +	bool saveOptionsFiles();
 +	std::string getRoutedOption(OptionScope scope, const std::string& system, const std::string& gameName, const std::string& option, std::string emulator, std::string core);
 +	bool setRoutedOption(const std::string& name, OptionScope scope, const std::string& system, const std::string& gameName, const std::string& option, const std::string& value, std::string emulator, std::string core);
@@ -606,6 +662,7 @@ diff -ruN a/es-core/src/SystemConf.h b/es-core/src/SystemConf.h
 +	std::string mOptionsRoot;
 +	ISystemConfOptionsRouter* mOptionsRouter;
 +	std::map<std::string, OptionsFile> mOptionsFiles;
++	std::mutex mOptionsLock;
 +
  	SystemConf();
  	static SystemConf* sInstance;
