@@ -144,6 +144,25 @@ class Flycast(FlycastVL):
         # Frame Skip
         core_options.set_from_config('reicast_frame_skipping', default='disabled')
 
+        # Rendering (defaults are the core's)
+        core_options.set_from_config('reicast_ssaa', default='disabled')
+        core_options.set_from_config('reicast_rendering_method', default='rasterizer')
+        core_options.set_from_config('reicast_ta_processing', default='cpu')
+        core_options.set_from_config('reicast_gpu_texture_decode', default='enabled')
+        core_options.set_from_config('reicast_render_to_texture_upscaling', default='1x')
+        core_options.set_from_config('reicast_texupscale_max_filtered_texture_size', default='256')
+        core_options.set_from_config('reicast_pvr2_scaler', default='disabled')
+        core_options.set_from_config('reicast_cable_type', default='TV (Composite)')
+        core_options.set_from_config('reicast_broadcast', default='Default')
+
+        # Emulation / performance (defaults are the core's)
+        core_options.set_from_config('reicast_sh4_timing', default='legacy')
+        core_options.set_from_config('reicast_precompile_fpcb', default='disabled')
+        core_options.set_from_config('reicast_div_matching', default='disabled')
+        core_options.set_from_config('reicast_gdrom_fast_loading', default='disabled')
+        core_options.set_from_config('reicast_arm7_recompiler', default='enabled')
+        core_options.set_from_config('reicast_naomi_wheel_ffb', default='disabled')
+
         # Widescreen Cheat
         if (
             self.config.get('reicast_widescreen_cheats') == 'enabled'

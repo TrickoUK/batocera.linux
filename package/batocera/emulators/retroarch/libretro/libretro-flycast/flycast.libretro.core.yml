@@ -86,6 +86,114 @@ custom_features:
       2x: 2x
       4x: 4x
       6x: 6x
+  reicast_ssaa:
+    group: ADVANCED OPTIONS
+    prompt: SUPERSAMPLING (SSAA)
+    description: Smooths 3D edges by drawing each pixel from several samples. Vulkan only. 8x is best with the Compute rendering method.
+    choices:
+      Off (Default): disabled
+      2x: 2x
+      4x: 4x
+      8x: 8x
+  reicast_rendering_method:
+    group: ADVANCED OPTIONS
+    prompt: RENDERING METHOD
+    description: Compute draws tile by tile like the Dreamcast, with exact per-pixel transparency. Vulkan only, experimental.
+    choices:
+      Rasterizer (Default): rasterizer
+      Compute (Experimental): compute
+  reicast_ta_processing:
+    group: ADVANCED OPTIONS
+    prompt: TA PROCESSING
+    description: Turn the game's display lists into geometry on the GPU instead of the CPU. Frees CPU time. Vulkan or OpenGL 4.4.
+    choices:
+      CPU (Default): cpu
+      GPU: gpu
+  reicast_gpu_texture_decode:
+    group: ADVANCED OPTIONS
+    prompt: GPU TEXTURE DECODING
+    description: Convert textures on the GPU instead of the CPU. Same result, less CPU time.
+    choices:
+      'On (Default)': enabled
+      'Off': disabled
+  reicast_render_to_texture_upscaling:
+    group: ADVANCED OPTIONS
+    prompt: RENDER TO TEXTURE UPSCALING
+    description: Upscale textures the game draws itself (reflections, screen effects, menus).
+    choices:
+      1x (Default): 1x
+      2x: 2x
+      3x: 3x
+      4x: 4x
+      8x: 8x
+  reicast_texupscale_max_filtered_texture_size:
+    group: ADVANCED OPTIONS
+    prompt: TEXTURE UPSCALING MAX SIZE
+    description: Largest texture the xBRZ upscaler is applied to.
+    choices:
+      256 (Default): 256
+      "512": 512
+      "1024": 1024
+  reicast_pvr2_scaler:
+    group: ADVANCED OPTIONS
+    prompt: POWERVR2 FLICKER FILTER AND DITHER
+    description: Reproduce the console's vertical flicker filter and 16-bit dithering, as on real hardware. Vulkan or OpenGL 4.3.
+    choices:
+      'Off (Default)': disabled
+      'On': enabled
+  reicast_cable_type:
+    group: ADVANCED OPTIONS
+    prompt: CABLE TYPE
+    description: VGA gives a sharper progressive picture in games that support it. Some games refuse VGA.
+    choices:
+      TV Composite (Default): TV (Composite)
+      TV RGB: TV (RGB)
+      VGA: VGA (RGB)
+  reicast_broadcast:
+    group: ADVANCED OPTIONS
+    prompt: BROADCAST STANDARD
+    description: Force the video standard. NTSC runs PAL games at 60Hz where they allow it.
+    choices:
+      Default: Default
+      NTSC: NTSC
+      PAL: PAL
+      PAL-M: PAL_M
+      PAL-N: PAL_N
+  reicast_sh4_timing:
+    group: ADVANCED OPTIONS
+    prompt: SH4 TIMING
+    description: Accurate counts the main CPU's cycles as the hardware does (as standalone Flycast). Try it for games whose speed or timing is off. Costs more CPU. NAOMI 2 always uses Accurate.
+    choices:
+      Legacy (Default): legacy
+      Accurate: accurate
+  reicast_precompile_fpcb:
+    group: ADVANCED OPTIONS
+    prompt: REDUCE RECOMPILER STALLS
+    description: Set up the recompiler's dispatch table at start instead of on first use. Fewer hitches when a game reaches new code, up to 128MB more memory.
+    choices:
+      'Off (Default)': disabled
+      'On': enabled
+  reicast_div_matching:
+    group: ADVANCED OPTIONS
+    prompt: DIV MATCHING
+    description: Speed hack that optimises integer division. Can break some games.
+    choices:
+      'Off (Default)': disabled
+      Auto: auto
+  reicast_gdrom_fast_loading:
+    group: ADVANCED OPTIONS
+    prompt: GD-ROM FAST LOADING
+    description: Speeds up disc loading. Can cause compatibility issues.
+    choices:
+      'Off (Default)': disabled
+      'On': enabled
+  reicast_arm7_recompiler:
+    group: ADVANCED OPTIONS
+    prompt: SOUND CPU RECOMPILER
+    description: Turn off to run the sound CPU through the slower interpreter, if a game has sound problems.
+    choices:
+      'On (Default)': enabled
+      'Off': disabled
   reicast_frame_skipping:
     prompt: FRAMESKIP
     description: Skip frames to improve performance, at the cost of choppy motion.
@@ -208,6 +316,13 @@ systems:
         choices:
           Horizontal: horizontal
           Vertical: vertical
+      reicast_naomi_wheel_ffb:
+        group: WHEELS
+        prompt: WHEEL FORCE FEEDBACK
+        description: Force feedback for NAOMI driving games (F355, Crazy Taxi...).
+        choices:
+          'Off (Default)': disabled
+          'On': enabled
       reicast_allow_service_buttons:
         prompt: SERVICE AND TEST BUTTONS
         description: Service on L3 and Test on R3, to open the test menu.
@@ -226,6 +341,13 @@ systems:
       - zip
       - 7z
     custom_features:
+      reicast_naomi_wheel_ffb:
+        group: WHEELS
+        prompt: WHEEL FORCE FEEDBACK
+        description: Force feedback for NAOMI driving games (F355, Crazy Taxi...).
+        choices:
+          'Off (Default)': disabled
+          'On': enabled
       reicast_allow_service_buttons:
         prompt: SERVICE AND TEST BUTTONS
         description: Service on L3 and Test on R3, to open the test menu.
