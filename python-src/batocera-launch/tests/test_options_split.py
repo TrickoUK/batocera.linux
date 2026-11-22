@@ -744,3 +744,19 @@ class TestOptionsGet:
 
         main(['--system', 'ps2'])
         assert capsys.readouterr().out == 'runner=wine-tkg\n'
+
+    def test_no_global_is_the_system_level_alone(self, capsys: pytest.CaptureFixture[str]) -> None:
+        from batocera_launch.config.options_get import main
+
+        _conf('global.runner=global-value')
+
+        main(['--system', 'ps2', 'runner'])
+        assert capsys.readouterr().out == 'global-value\n'
+
+        with pytest.raises(SystemExit) as exit_info:
+            main(['--system', 'ps2', '--no-global', 'runner'])
+        assert exit_info.value.code == 1
+
+        _write('systems/ps2/_any.conf', 'runner=system-value')
+        main(['--system', 'ps2', '--no-global', 'runner'])
+        assert capsys.readouterr().out == 'system-value\n'

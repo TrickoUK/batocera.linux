@@ -117,7 +117,7 @@ get_setting() {
 # Arguments: key, system (the system level only)
 get_system_setting() {
     if [[ -n "${SPLIT_OPTIONS_ON}" ]]; then
-        /usr/bin/batocera-options-get --system "$2" "$1"
+        /usr/bin/batocera-options-get --system "$2" --no-global "$1"
         return $?
     fi
     /usr/bin/batocera-settings-get "$2.$1"

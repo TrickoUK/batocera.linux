@@ -138,7 +138,8 @@ def read_options_file(path: Path | None, /) -> dict[str, str]:
 
 
 def _format(values: Mapping[str, str], /) -> str:
-    return ''.join(f'{key}={value}\n' for key, value in values.items())
+    # sorted, as ES and batocera-options-split write them: no writer churns another's file
+    return ''.join(f'{key}={values[key]}\n' for key in sorted(values))
 
 
 def write_options_file(path: Path, values: Mapping[str, str], /) -> bool:

@@ -65,12 +65,14 @@ case "$(batocera-settings-get system.options.split 2>/dev/null)" in
 esac
 
 # Arguments: game name in roms/windows (empty: the system level)
+# NOTE: with the switch on, each call starts python (Delete_Unused_Prefixes calls it once per game);
+# fine for this interactive tool, a multi-rom mode would be the fix if it ever matters
 Get_Wine_Runner() {
   if [[ -n "${SPLIT_OPTIONS_ON}" ]]; then
     if [[ -n "$1" ]]; then
       batocera-options-get --system windows --rom "/userdata/roms/windows/$1" wine-runner
     else
-      batocera-options-get --system windows wine-runner
+      batocera-options-get --system windows --no-global wine-runner
     fi
     return $?
   fi

@@ -29,6 +29,8 @@ files), without the image defaults, so the result is what batocera-settings-get 
         prints the value; exit status 1 when it isn't set
     batocera-options-get --system windows --rom /userdata/roms/windows/Game.wine
         prints every set option as key=value, one per line
+    batocera-options-get --system windows --no-global wine-runner
+        the system level alone, like batocera-settings-get windows.wine-runner
     batocera-options-get --enabled
         exit status 0 when system.options.split is on
 """
@@ -78,7 +80,7 @@ def _arguments(system: str, rom: Path, /) -> Arguments:
     )
 
 
-def user_options(system: str, rom: Path | None, /) -> Mapping[str, str]:
+def user_options(system: str, rom: Path | None, /, *, with_global: bool = True) -> Mapping[str, str]:
     """The user's options for a system (rom None) or a game, emulator/core only when chosen."""
     config = SystemConfig.load(_arguments(system, rom if rom is not None else Path()))
 
@@ -88,7 +90,7 @@ def user_options(system: str, rom: Path | None, /) -> Mapping[str, str]:
     if config.core_forced and config.core:
         selection['core'] = config.core
 
-    return ChainMap(selection, dict(config.system_settings), dict(config.global_settings))
+    return ChainMap(selection, dict(config.system_settings), dict(config.global_settings) if with_global else {})
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -98,6 +100,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument('--enabled', action='store_true', help='only report whether system.options.split is on')
     parser.add_argument('--system', help='the ES system name')
     parser.add_argument('--rom', type=Path, help='the rom path (omit for the system level)')
+    parser.add_argument(
+        '--no-global', action='store_true', help='leave out global.* (batocera-settings-get <sys>.<key> alone)'
+    )
     parser.add_argument('keys', nargs='*', help='print the first of these that is set')
     args = parser.parse_args(argv)
 
@@ -110,7 +115,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         parser.error('--system is required')
 
     try:
-        options = user_options(args.system, args.rom)
+        options = user_options(args.system, args.rom, with_global=not args.no_global)
     except MissingEmulator:
         sys.exit(2)
 
