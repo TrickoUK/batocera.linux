@@ -115,6 +115,9 @@ class KeyValueConfig:
     def get[T](self, key: str, /, default: T | None = None) -> str | T | None:
         return self.__config.get(UNNAMED_SECTION, key, fallback=default)
 
+    def items(self) -> Iterator[tuple[str, str]]:
+        yield from self.__config.items(UNNAMED_SECTION)
+
     def section(self, section: str, /, *, keep_defaults: bool = False) -> dict[str, str]:
         return dict(self.section_items(section, keep_defaults=keep_defaults))
 
