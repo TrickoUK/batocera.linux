@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-LIBRETRO_CORE_INFO_VERSION = 28f18a4d2fd75a88a8dff32ab60ee1c3b9f8a162
+LIBRETRO_CORE_INFO_VERSION = eac3a2784d428444aa2bd472039b5c5540141af1
 LIBRETRO_CORE_INFO_SITE = \
     $(call github,libretro,libretro-core-info,$(LIBRETRO_CORE_INFO_VERSION))
 LIBRETRO_CORE_INFO_LICENSE = GPL
@@ -49,6 +49,9 @@ define LIBRETRO_CORE_INFO_INSTALL_TARGET_CMDS
 	    imame4all_libretro.info
 	cd $(TARGET_DIR)/usr/share/libretro/info && ln -sf ep128emu_core_libretro.info \
 	    ep128emu-core_libretro.info
+	# ParaLLEl GX1 has no info of its own yet: it is the Dolphin core's successor
+	cd $(TARGET_DIR)/usr/share/libretro/info && ln -sf dolphin_libretro.info \
+	    parallel_gx1_libretro.info
 
 	# mamevirtual_libretro.so      => no info found
 	# superflappybirds_libretro.so => no info found
