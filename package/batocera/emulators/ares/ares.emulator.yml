@@ -109,3 +109,12 @@ systems:
     # US/Japan/Europe dumps) - not something this integration auto-detects
     # yet, same open item as N64DD's firmware requirement.
     file_extensions: [cue, chd]
+
+savestates:
+  directory: 'ares/{{system}}'
+  file: '{{romfilename}}.bs{{slot}}'
+  image: '{{romfilename}}.bs{{slot}}.png'
+  nofileextension: true
+  firstslot: 1
+  autosave: false
+  incremental: true

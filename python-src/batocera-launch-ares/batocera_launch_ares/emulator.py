@@ -255,7 +255,7 @@ class Ares(Emulator):
         # and silently ignores anything else, which conveniently also covers
         # ES's slot -1 ("run current autosave") and -2 ("new game, no
         # autosave") sentinel values - neither applies since this emulator
-        # entry has autosave="false" in es_savestates.cfg.
+        # entry has "autosave: false" in ares.emulator.yml's savestates.
         if state_slot := self.config.state_slot:
             args += ['--save-state', state_slot]
 
