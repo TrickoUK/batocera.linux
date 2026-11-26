@@ -1,9 +1,15 @@
-# 2027/xx/xx - batocera.linux 45 - xxxx
+# 2027/xx/xx - batocera.linux 45 - Comet Moth
 ### Special Notes
 - SM2-Emu is now Keisho and replaces Supermodel for Model 3
   SM2-Emu and Supermodel settings, saves and NVRAM move over on the first launch; Supermodel save states can't be loaded and stay in saves/supermodel
 - Orange Pi 5 Max and 5 Ultra move to the RK3588 mainline kernel, with Wi-Fi through the bcmdhd driver
 - Orange Pi 5 Pro, Banana Pi M7 / ArmSoM Sige7, NanoPi M6, Firefly ROC-RK3588S-PC / Station M3 and Mekotronics R58X move to the RK3588 mainline kernel, the RK3588 vendor kernel image is removed
+- Orange Pi 4A (T527) moves from the vendor 5.15 kernel to mainline Linux 7.3.5 with mainline U-Boot
+- Anbernic H700 handhelds now have just two images, one per memory type (LPDDR4 and LPDDR3)
+  You will have to manually set the device type if not upgrading from a previous version
+### Hardware
+- Initial support for the Avaota A1
+- Initial support for the Radxa Cubie A5E
 ### Added
 - FightBox R10-PRO controller configuration
 - Gamescope option for games on Wayland images with Vulkan, set globally, per system or per game, with game resolution, scaling, upscale filter (FSR, NIS, SGSR), sharpness and frame rate limit options
@@ -14,6 +20,7 @@
 - KICKPI K3B Wi-Fi and Bluetooth
 - RetroAchievements hardcore mode can be set per system and per game
 - Trackball and spinner support in MAME and libretro MAME 2003-Plus, used for games flagged as trackball or spinner games
+- RomM support: libraries can be synced, with roms and metadata transparently downloaded to Batocera. Saves for libretro cores are supported but require at least RomM 5.5 as they're following the channels/snapshots model.
 ### Fixed
 - AYN Odin could reboot instead of powering off
 - Cemu game profiles, Wii U system fonts and UI translations were not loaded
@@ -30,6 +37,7 @@
 - RPCS3 data move copied symlinked dev_hdd0 folders (e.g. games on another drive) in full, and failed when dev_hdd0 itself was a link
 - SDLPoP was stretched to 16:10 behind its 4:3 bezel
 - Steam games that go through a second launcher (EA app) returned to EmulationStation before the game opened
+- Support file creation hung when Bluetooth was off, and passwords in the logs folder were not removed
 - System upgrades deleted preshare.sh, postshare.sh and network-connman.config from the boot partition
 - Visual Pinball on Wayland (labwc): the playfield lost keyboard and controller focus to the backglass and needed alt-tab, and the score view was not placed on the third screen
 - Wayland (labwc): a second screen was not placed beside the first unless a display position was set
@@ -39,14 +47,20 @@
 - Windows: 32-bit games did not start on Wayland builds with the virtual desktop off
 - Windows: new WINE Proton prefixes asked to download WINE Mono
 - Windows: the FPS limiter option had no effect on DXVK games
+- wiringOP (wiringpi Python) could not identify the board on Orange Pi images
 - Xenia Canary / Edge signed in a profile for every player slot, not just the connected pads
+- Anbernic H700 devices stopped charging short of a full battery and never showed it as full
 ### Changed / Improved
 - AE light gun driver is no longer included, it was seen as a generic mouse like some trackballs
 - Boot logo is drawn on each screen of dual-screen devices with that screen's size and rotation
+- Handheld LED chroma mode cycles through the colours more slowly
 - KICKPI K3B boot splash video uses hardware decoding
 - KICKPI K3B thermal monitoring, memory frequency scaling, watchdog and hardware JPEG / video decoding
+- Support file gathers more information for a wider array of devices
+- WASM4 supports .zip roms
 ### Updated
 - Amiberry to v8.5.0
+- AnyBOR to v0.2.48
 - AppleWin to Nov 8, 2026 build
 - Armsx2 to 2.9.5
 - Azahar to 2126.2
@@ -73,14 +87,17 @@
 - Xenia Edge to Nov 20, 2026 build
 - Ymir to v0.4.1
 ### System
+- Allwinner H700 device kernel updated to 7.3.5
 - Armbian firmware to Nov 18, 2026 build
 - D7VK to v2.4
 - DXVK-NVAPI to v0.9.3
 - Mesa3D to 26.3.1
 - Nvidia Open Production driver to 620.70.06
 - Qualcomm QCS6490 device kernel updated to 7.3.5
+- Qualcomm SM8550 device kernel updated to 7.3.5
 - Rockchip RK3562 device kernel updated to 7.3.5
 - Rockchip RK3588 mainline kernel updated to 7.3.5
+- U-Boot updated to 2026.10 on Allwinner H3, H5, H6, H616 and T527 and Rockchip RK3288 and RK3399 devices
 - VKD3D Proton to 3.1
 - WINE Proton to proton-11.0-2
 - WINE TKG to 11.22

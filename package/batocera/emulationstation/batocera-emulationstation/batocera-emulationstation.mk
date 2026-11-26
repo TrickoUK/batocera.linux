@@ -3,8 +3,8 @@
 # batocera-emulationstation
 #
 ################################################################################
-# Last update: Commits on Nov 18, 2026
-BATOCERA_EMULATIONSTATION_VERSION = fbd9423d09b6094601ea129338bf1e546b97035c
+# Last update: Commits on Nov 25, 2026
+BATOCERA_EMULATIONSTATION_VERSION = 79fb52e95abe55ffe7b6d0814b7a6714c241714a
 BATOCERA_EMULATIONSTATION_SITE = https://github.com/batocera-linux/batocera-emulationstation
 BATOCERA_EMULATIONSTATION_SITE_METHOD = git
 BATOCERA_EMULATIONSTATION_LICENSE = MIT
@@ -144,6 +144,10 @@ define BATOCERA_EMULATIONSTATION_RESOURCES
 
 	# hooks
 	cp $(BATOCERA_EMULATIONSTATION_PKGDIR)/batocera-preupdate-gamelists-hook \
+	    $(TARGET_DIR)/usr/bin/
+
+        # RomM install scripts
+	$(INSTALL) -m 0755 $(BATOCERA_EMULATIONSTATION_PKGDIR)/romm/batocera-romm-ps3-install \
 	    $(TARGET_DIR)/usr/bin/
 endef
 

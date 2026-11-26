@@ -147,7 +147,8 @@ if BR2_PACKAGE_BATOCERA_TARGET_H6		|| \
    BR2_PACKAGE_BATOCERA_TARGET_RK3562		|| \
    BR2_PACKAGE_BATOCERA_TARGET_RK3568		|| \
    BR2_PACKAGE_BATOCERA_TARGET_RK3576		|| \
-   BR2_PACKAGE_BATOCERA_TARGET_RK3588_MAINLINE
+   BR2_PACKAGE_BATOCERA_TARGET_RK3588_MAINLINE	|| \
+   BR2_PACKAGE_BATOCERA_TARGET_T527
 	config BR2_PACKAGE_BATOCERA_V4L2_REQUEST
 	bool "target has v4l2 request support"
 	default y
@@ -500,7 +501,8 @@ config BR2_PACKAGE_BATOCERA_SYSTEM
 	select BR2_PACKAGE_RTL8822CS    if BR2_PACKAGE_BATOCERA_TARGET_S905GEN3
 
 	select BR2_PACKAGE_AIC8800_SDIO      if BR2_PACKAGE_BATOCERA_TARGET_RK3568 || \
-	                                        BR2_PACKAGE_BATOCERA_TARGET_RK3588_MAINLINE
+	                                        BR2_PACKAGE_BATOCERA_TARGET_RK3588_MAINLINE || \
+	                                        BR2_PACKAGE_BATOCERA_TARGET_T527
 
 	select BR2_PACKAGE_AIC8800_USB  if BR2_PACKAGE_BATOCERA_TARGET_QCS6490 || \
                                        BR2_PACKAGE_BATOCERA_TARGET_RK3588_MAINLINE || \
@@ -631,8 +633,7 @@ config BR2_PACKAGE_BATOCERA_SYSTEM
         select BR2_PACKAGE_KEROS_LEDS         if BR2_PACKAGE_BATOCERA_TARGET_RK3326
 
 	# bluetooth
-	select BR2_PACKAGE_BRCM_PATCHRAM_PLUS    if BR2_PACKAGE_BATOCERA_TARGET_T527   || \
-												BR2_PACKAGE_BATOCERA_TARGET_RK3588_MAINLINE
+	select BR2_PACKAGE_BRCM_PATCHRAM_PLUS    if BR2_PACKAGE_BATOCERA_TARGET_RK3588_MAINLINE
 
 	help
 	  Install the batocera.linux system files
@@ -680,7 +681,7 @@ config BR2_TARGET_BATOCERA_IMAGES_DEFINITIONS
 	default "allwinner/h5/tritium-h5 allwinner/h5/orangepi-pc2"					if BR2_PACKAGE_BATOCERA_TARGET_H5
 	default "allwinner/h6/orangepi-3-lts allwinner/h6/orangepi-3 allwinner/h6/orangepi-one-plus"	if BR2_PACKAGE_BATOCERA_TARGET_H6
 	default "allwinner/h616/orangepi-zero2 allwinner/h616/orangepi-zero3 allwinner/h616/x96-mate"	if BR2_PACKAGE_BATOCERA_TARGET_H616
-	default "allwinner/h700/anbernic-rg-sp allwinner/h700/anbernic-rgcubexx allwinner/h700/anbernic-rgcubexx-ddr3 allwinner/h700/anbernic-rg34xx-sp-v2-panel allwinner/h700/anbernic-rg34xx-sp-v2-panel-ddr3 allwinner/h700/anbernic-rg40xx-h allwinner/h700/anbernic-rg40xx-h-ddr3 allwinner/h700/anbernic-rg35xx-h allwinner/h700/anbernic-rg35xx-h-ddr3 allwinner/h700/anbernic-rg35xx-plus allwinner/h700/anbernic-rg35xx-plus-ddr3 allwinner/h700/anbernic-rg28xx allwinner/h700/anbernic-rg28xx-ddr3 allwinner/h700/anbernic-rg34xx allwinner/h700/anbernic-rg34xx-ddr3 allwinner/h700/anbernic-rg34xx-sp allwinner/h700/anbernic-rg34xx-sp-ddr3 allwinner/h700/anbernic-rg35xx-2024 allwinner/h700/anbernic-rg35xx-2024-ddr3 allwinner/h700/anbernic-rg35xx-2024-rev6-panel allwinner/h700/anbernic-rg35xx-2024-rev6-panel-ddr3 allwinner/h700/anbernic-rg35xx-h-rev6-panel allwinner/h700/anbernic-rg35xx-h-rev6-panel-ddr3 allwinner/h700/anbernic-rg35xx-plus-rev6-panel allwinner/h700/anbernic-rg35xx-plus-rev6-panel-ddr3 allwinner/h700/anbernic-rg35xx-pro allwinner/h700/anbernic-rg35xx-pro-ddr3 allwinner/h700/anbernic-rg35xx-sp allwinner/h700/anbernic-rg35xx-sp-ddr3 allwinner/h700/anbernic-rg35xx-sp-v2-panel allwinner/h700/anbernic-rg35xx-sp-v2-panel-ddr3 allwinner/h700/anbernic-rg40xx-v allwinner/h700/anbernic-rg40xx-v-ddr3 allwinner/h700/anbernic-rg40xx-h-v2-panel allwinner/h700/anbernic-rg40xx-h-v2-panel-ddr3 allwinner/h700/anbernic-rg40xx-v-v2-panel allwinner/h700/anbernic-rg40xx-v-v2-panel-ddr3" \
+	default "allwinner/h700/anbernic-h700 allwinner/h700/anbernic-h700-ddr3" \
 	        if BR2_PACKAGE_BATOCERA_TARGET_H700
 	default "amlogic/s812"										if BR2_PACKAGE_BATOCERA_TARGET_S812
 	default "samsung/exynos5422/odroidxu4"								if BR2_PACKAGE_BATOCERA_TARGET_XU4
@@ -710,7 +711,7 @@ config BR2_TARGET_BATOCERA_IMAGES_DEFINITIONS
 													if BR2_PACKAGE_BATOCERA_TARGET_RK3562
 	default "allwinner/h3/orangepi-pc allwinner/h3/orangepi-one allwinner/h3/orangepi-plus2e allwinner/h3/bananapi-m2-zero allwinner/h3/cha" \
 													if BR2_PACKAGE_BATOCERA_TARGET_H3
-	default "allwinner/t527/orangepi-4a"    if BR2_PACKAGE_BATOCERA_TARGET_T527
+	default "allwinner/t527/orangepi-4a allwinner/t527/radxa-cubie-a5e allwinner/t527/avaota-a1"    if BR2_PACKAGE_BATOCERA_TARGET_T527
 
 	default "rockchip/rk3576/anbernic-rg-vita-pro"    if BR2_PACKAGE_BATOCERA_TARGET_RK3576
 
@@ -1047,7 +1048,8 @@ config BR2_PACKAGE_BATOCERA_HOMEBREW_SYSTEMS
 	#select BR2_PACKAGE_OPENBOR6510		# ALL
 	select BR2_PACKAGE_OPENBOR7142		# ALL
 	select BR2_PACKAGE_OPENBOR7530		# ALL
-	select BR2_PACKAGE_LIBRETRO_ANYBOR	if BR2_PACKAGE_BATOCERA_TARGET_X86_ANY || BR2_aarch64 || BR2_RISCV_64
+	select BR2_PACKAGE_LIBRETRO_ANYBOR	if (BR2_PACKAGE_BATOCERA_TARGET_X86_ANY || BR2_aarch64 || BR2_RISCV_64) && \
+		BR2_INSTALL_LIBSTDCPP && BR2_USE_WCHAR && BR2_SHARED_STATIC_LIBS
 
 	# Lutro Engine / LÖVE
 	select BR2_PACKAGE_LIBRETRO_LUTRO	if !BR2_PACKAGE_BATOCERA_TARGET_H3
@@ -2260,6 +2262,7 @@ config BR2_PACKAGE_BATOCERA_LINUX_FIRMWARES
 	# Extra linux firmware
 	select BR2_PACKAGE_EXTRALINUXFIRMWARES			if BR2_PACKAGE_BATOCERA_TARGET_H616		|| \
 								   BR2_PACKAGE_BATOCERA_TARGET_H6		|| \
+								   BR2_PACKAGE_BATOCERA_TARGET_T527		|| \
 								   BR2_PACKAGE_BATOCERA_TARGET_AMLOGIC_ANY	|| \
 								   BR2_PACKAGE_BATOCERA_TARGET_RK3399
 	# orangepi firmware
