@@ -3,8 +3,8 @@
 # batocera-emulationstation
 #
 ################################################################################
-# Last update: Commits on Nov 26, 2026
-BATOCERA_EMULATIONSTATION_VERSION = 472c63ad3578ba0bf98c243bb6703bf09b9bd75a
+# Last update: Commits on Nov 28, 2026
+BATOCERA_EMULATIONSTATION_VERSION = cf3257b872dfaad94de4cedf749b6576986e0e1c
 BATOCERA_EMULATIONSTATION_SITE = https://github.com/batocera-linux/batocera-emulationstation
 BATOCERA_EMULATIONSTATION_SITE_METHOD = git
 BATOCERA_EMULATIONSTATION_LICENSE = MIT

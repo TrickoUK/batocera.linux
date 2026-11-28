@@ -1,7 +1,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: controlcenter 261107\n"
+"Project-Id-Version: controlcenter 261125\n"
 "POT-Creation-Date: \n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
@@ -21,9 +21,6 @@ msgstr "2 秒"
 msgid "5 sec"
 msgstr "5 秒"
 
-msgid "AC"
-msgstr "AC"
-
 msgid "Audio Output"
 msgstr "音声出力"
 
@@ -33,9 +30,6 @@ msgstr "音声プロファイル"
 msgid "Audio Source"
 msgstr "音声ソース"
 
-msgid "Balanced"
-msgstr "バランス"
-
 msgid "Batocera"
 msgstr "Batocera"
 
@@ -43,7 +37,7 @@ msgid "Battery"
 msgstr "バッテリー"
 
 msgid "Bluetooth"
-msgstr ""
+msgstr "Bluetooth"
 
 msgid "Bright +"
 msgstr "輝度 +"
@@ -51,8 +45,11 @@ msgstr "輝度 +"
 msgid "Bright -"
 msgstr "輝度 -"
 
-msgid "CPU"
+msgid "Brightness"
 msgstr ""
+
+msgid "CPU"
+msgstr "CPU"
 
 msgid "CPU Temp:"
 msgstr "CPU温度："
@@ -70,19 +67,40 @@ msgid "Confirm"
 msgstr "実行"
 
 msgid "Control center screen"
+msgstr "コントロールセンター画面"
+
+msgid "FSR"
 msgstr ""
 
-msgid "Default"
-msgstr "標準"
+msgid "Fan"
+msgstr ""
+
+msgid "Fan +"
+msgstr ""
+
+msgid "Fan -"
+msgstr ""
+
+msgid "Fill"
+msgstr ""
+
+msgid "Fit"
+msgstr ""
+
+msgid "Frame Rate Limit"
+msgstr ""
 
 msgid "Free data storage:"
 msgstr "データストレージ空容量:"
 
 msgid "GPU"
-msgstr ""
+msgstr "GPU"
 
 msgid "Game"
 msgstr "ゲーム"
+
+msgid "Gamescope"
+msgstr ""
 
 msgid "Gun"
 msgstr "ガンコン"
@@ -90,20 +108,23 @@ msgstr "ガンコン"
 msgid "High (60fps)"
 msgstr "高 (60fps)"
 
-msgid "High Perf"
-msgstr "高パフォーマンス"
-
 msgid "Immediately (with Control Center)"
 msgstr "すぐに（コントロールセンターを使用）"
 
-msgid "Kill emulator?"
+msgid "Integer"
 msgstr ""
+
+msgid "Kill emulator?"
+msgstr "強制終了しますか？"
 
 msgid "Kill it!"
 msgstr "強制終了!"
 
-msgid "Load state"
+msgid "Linear"
 msgstr ""
+
+msgid "Load state"
+msgstr "ステート読込み"
 
 msgid "Low (30fps)"
 msgstr "低 (30fps)"
@@ -115,7 +136,7 @@ msgid "Map"
 msgstr "マップ"
 
 msgid "Memory"
-msgstr ""
+msgstr "メモリー"
 
 msgid "Microphone"
 msgstr "マイクロフォン"
@@ -124,7 +145,7 @@ msgid "Mid (30fps)"
 msgstr "中 (30fps)"
 
 msgid "Monitor"
-msgstr ""
+msgstr "モニター"
 
 msgid "Mouse Pointer"
 msgstr "マウスポインタ"
@@ -132,8 +153,14 @@ msgstr "マウスポインタ"
 msgid "Mute Sound"
 msgstr "音声ミュート"
 
-msgid "Network"
+msgid "NIS"
 msgstr ""
+
+msgid "Nearest"
+msgstr ""
+
+msgid "Network"
+msgstr "ネットワーク"
 
 msgid "Network IP address:"
 msgstr "ネットワークIPアドレス:"
@@ -145,7 +172,7 @@ msgid "No Audio"
 msgstr "音声なし"
 
 msgid "No game running"
-msgstr ""
+msgstr "ゲームは実行されていません"
 
 msgid "OFF"
 msgstr "無効"
@@ -153,26 +180,59 @@ msgstr "無効"
 msgid "ON"
 msgstr "有効"
 
+msgid "On battery"
+msgstr ""
+
+msgid "On battery +"
+msgstr ""
+
+msgid "On battery -"
+msgstr ""
+
+msgid "On charger"
+msgstr ""
+
+msgid "On charger +"
+msgstr ""
+
+msgid "On charger -"
+msgstr ""
+
 msgid "Outputs"
 msgstr "出力"
 
 msgid "Pause game"
+msgstr "一時停止"
+
+msgid "Performance"
+msgstr ""
+
+msgid "Pixel"
 msgstr ""
 
 msgid "Plane Mode"
 msgstr "機内モード"
 
 msgid "Plane mode"
+msgstr "機内モード"
+
+msgid "Platform Profile"
 msgstr ""
 
 msgid "Power Mode"
 msgstr "電源モード"
 
+msgid "Power Mode +"
+msgstr ""
+
+msgid "Power Mode -"
+msgstr ""
+
 msgid "Previous"
 msgstr "前"
 
 msgid "Primary"
-msgstr ""
+msgstr "メイン"
 
 msgid "Quality"
 msgstr "品質"
@@ -193,25 +253,52 @@ msgid "Recording in progress"
 msgstr "録画実行中"
 
 msgid "Reset game"
-msgstr ""
+msgstr "ゲームをリセット"
 
 msgid "Resolution:"
 msgstr "解像度:"
 
-msgid "Save state"
+msgid "SGSR"
 msgstr ""
 
-msgid "Saver"
-msgstr "セーバー"
+msgid "Save States"
+msgstr ""
+
+msgid "Save for system"
+msgstr ""
+
+msgid "Save for this game"
+msgstr ""
+
+msgid "Save new state"
+msgstr ""
+
+msgid "Save state"
+msgstr "ステートセーブ"
+
+msgid "Scaling"
+msgstr ""
 
 msgid "Screenshot"
 msgstr "スクリーンショット"
 
 msgid "Secondary"
-msgstr ""
+msgstr "サブ"
 
 msgid "Select"
 msgstr "選択"
+
+msgid "Sharpness"
+msgstr ""
+
+msgid "Sharpness +"
+msgstr ""
+
+msgid "Sharpness -"
+msgstr ""
+
+msgid "Stretch"
+msgstr ""
 
 msgid "System"
 msgstr "システム"
@@ -219,11 +306,20 @@ msgstr "システム"
 msgid "System (Default)"
 msgstr "システム [標準]"
 
+msgid "TDP"
+msgstr ""
+
+msgid "TDP +"
+msgstr ""
+
+msgid "TDP -"
+msgstr ""
+
 msgid "Take screenshot"
 msgstr "スクリーンショット取得"
 
 msgid "Temperature"
-msgstr ""
+msgstr "温度"
 
 msgid "Toggle"
 msgstr "切替"
@@ -234,14 +330,35 @@ msgstr "タッチキーボード"
 msgid "Ultra (60fps)"
 msgstr "ウルトラ (60fps)"
 
+msgid "Upscale Filter"
+msgstr ""
+
 msgid "Vol +"
 msgstr "音量 +"
 
 msgid "Vol -"
 msgstr "音量 -"
 
-msgid "Wi-Fi"
+msgid "Volume"
 msgstr ""
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#~ msgid "AC"
+#~ msgstr "AC"
+
+#~ msgid "Balanced"
+#~ msgstr "バランス"
+
+#~ msgid "Default"
+#~ msgstr "標準"
+
+#~ msgid "High Perf"
+#~ msgstr "高パフォーマンス"
+
+#~ msgid "Saver"
+#~ msgstr "セーバー"
 
 #~ msgid "Auto"
 #~ msgstr "自動"
