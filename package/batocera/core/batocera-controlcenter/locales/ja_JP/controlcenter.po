@@ -1,7 +1,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: controlcenter 261125\n"
+"Project-Id-Version: controlcenter 261129\n"
 "POT-Creation-Date: \n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
@@ -10,7 +10,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 3.9\n"
+"X-Generator: Poedit 3.10\n"
 
 msgid "10 sec"
 msgstr "10 秒"
@@ -20,6 +20,9 @@ msgstr "2 秒"
 
 msgid "5 sec"
 msgstr "5 秒"
+
+msgid "Achievements"
+msgstr "アチーブメント"
 
 msgid "Audio Output"
 msgstr "音声出力"
@@ -46,7 +49,7 @@ msgid "Bright -"
 msgstr "輝度 -"
 
 msgid "Brightness"
-msgstr ""
+msgstr "輝度"
 
 msgid "CPU"
 msgstr "CPU"
@@ -60,6 +63,9 @@ msgstr "CPU:"
 msgid "Cancel"
 msgstr "キャンセル"
 
+msgid "Capture"
+msgstr "キャプチャー"
+
 msgid "Close"
 msgstr "閉じる"
 
@@ -69,26 +75,29 @@ msgstr "実行"
 msgid "Control center screen"
 msgstr "コントロールセンター画面"
 
+msgid "Duration"
+msgstr "間隔"
+
 msgid "FSR"
-msgstr ""
+msgstr "FSR"
 
 msgid "Fan"
-msgstr ""
+msgstr "ファン"
 
 msgid "Fan +"
-msgstr ""
+msgstr "ファン＋"
 
 msgid "Fan -"
-msgstr ""
+msgstr "ファン -"
 
 msgid "Fill"
-msgstr ""
+msgstr "塗りつぶし"
 
 msgid "Fit"
-msgstr ""
+msgstr "合わせる"
 
 msgid "Frame Rate Limit"
-msgstr ""
+msgstr "フレームレート制限"
 
 msgid "Free data storage:"
 msgstr "データストレージ空容量:"
@@ -100,19 +109,16 @@ msgid "Game"
 msgstr "ゲーム"
 
 msgid "Gamescope"
-msgstr ""
+msgstr "ゲームスコープ"
 
 msgid "Gun"
 msgstr "ガンコン"
-
-msgid "High (60fps)"
-msgstr "高 (60fps)"
 
 msgid "Immediately (with Control Center)"
 msgstr "すぐに（コントロールセンターを使用）"
 
 msgid "Integer"
-msgstr ""
+msgstr "整数"
 
 msgid "Kill emulator?"
 msgstr "強制終了しますか？"
@@ -120,14 +126,17 @@ msgstr "強制終了しますか？"
 msgid "Kill it!"
 msgstr "強制終了!"
 
+msgid "Last clip"
+msgstr "最終保存映像"
+
+msgid "Last shot"
+msgstr "最終保存画像"
+
 msgid "Linear"
-msgstr ""
+msgstr "リニア"
 
 msgid "Load state"
 msgstr "ステート読込み"
-
-msgid "Low (30fps)"
-msgstr "低 (30fps)"
 
 msgid "Manual"
 msgstr "マニュアル"
@@ -141,9 +150,6 @@ msgstr "メモリー"
 msgid "Microphone"
 msgstr "マイクロフォン"
 
-msgid "Mid (30fps)"
-msgstr "中 (30fps)"
-
 msgid "Monitor"
 msgstr "モニター"
 
@@ -154,10 +160,10 @@ msgid "Mute Sound"
 msgstr "音声ミュート"
 
 msgid "NIS"
-msgstr ""
+msgstr "NIS"
 
 msgid "Nearest"
-msgstr ""
+msgstr "最近傍"
 
 msgid "Network"
 msgstr "ネットワーク"
@@ -181,22 +187,22 @@ msgid "ON"
 msgstr "有効"
 
 msgid "On battery"
-msgstr ""
+msgstr "バッテリー駆動"
 
 msgid "On battery +"
-msgstr ""
+msgstr "バッテリー駆動 +"
 
 msgid "On battery -"
-msgstr ""
+msgstr "バッテリー駆動 -"
 
 msgid "On charger"
-msgstr ""
+msgstr "充電"
 
 msgid "On charger +"
-msgstr ""
+msgstr "充電 +"
 
 msgid "On charger -"
-msgstr ""
+msgstr "充電 -"
 
 msgid "Outputs"
 msgstr "出力"
@@ -205,10 +211,10 @@ msgid "Pause game"
 msgstr "一時停止"
 
 msgid "Performance"
-msgstr ""
+msgstr "パフォーマンス"
 
 msgid "Pixel"
-msgstr ""
+msgstr "ピクセル"
 
 msgid "Plane Mode"
 msgstr "機内モード"
@@ -217,22 +223,25 @@ msgid "Plane mode"
 msgstr "機内モード"
 
 msgid "Platform Profile"
-msgstr ""
+msgstr "プラットフォームプロファイル"
 
 msgid "Power Mode"
 msgstr "電源モード"
 
 msgid "Power Mode +"
-msgstr ""
+msgstr "電源モード +"
 
 msgid "Power Mode -"
-msgstr ""
+msgstr "電源モード -"
 
 msgid "Previous"
 msgstr "前"
 
 msgid "Primary"
 msgstr "メイン"
+
+msgid "Progress"
+msgstr "進行状況"
 
 msgid "Quality"
 msgstr "品質"
@@ -243,14 +252,11 @@ msgstr "クイックアクセス"
 msgid "Quit game"
 msgstr "ゲーム終了"
 
-msgid "Record"
-msgstr "録画"
-
 msgid "Record All Screens"
 msgstr "すべての画面を録画"
 
-msgid "Recording in progress"
-msgstr "録画実行中"
+msgid "Recording"
+msgstr "記録"
 
 msgid "Reset game"
 msgstr "ゲームをリセット"
@@ -259,25 +265,25 @@ msgid "Resolution:"
 msgstr "解像度:"
 
 msgid "SGSR"
-msgstr ""
+msgstr "SGSR"
 
 msgid "Save States"
-msgstr ""
+msgstr "ステートセーブ"
 
 msgid "Save for system"
-msgstr ""
+msgstr "システム用にセーブ"
 
 msgid "Save for this game"
-msgstr ""
+msgstr "このゲームのセーブ"
 
 msgid "Save new state"
-msgstr ""
+msgstr "新規にステートセーブする"
 
 msgid "Save state"
 msgstr "ステートセーブ"
 
 msgid "Scaling"
-msgstr ""
+msgstr "スケーリング"
 
 msgid "Screenshot"
 msgstr "スクリーンショット"
@@ -289,16 +295,19 @@ msgid "Select"
 msgstr "選択"
 
 msgid "Sharpness"
-msgstr ""
+msgstr "シャープネス"
 
 msgid "Sharpness +"
-msgstr ""
+msgstr "シャープネス +"
 
 msgid "Sharpness -"
-msgstr ""
+msgstr "シャープネス -"
+
+msgid "Storage"
+msgstr "ストレージ"
 
 msgid "Stretch"
-msgstr ""
+msgstr "引き伸ばし"
 
 msgid "System"
 msgstr "システム"
@@ -306,14 +315,17 @@ msgstr "システム"
 msgid "System (Default)"
 msgstr "システム [標準]"
 
+msgid "System + Mic"
+msgstr "システム + マイク"
+
 msgid "TDP"
-msgstr ""
+msgstr "TDP"
 
 msgid "TDP +"
-msgstr ""
+msgstr "TDP +"
 
 msgid "TDP -"
-msgstr ""
+msgstr "TDP -"
 
 msgid "Take screenshot"
 msgstr "スクリーンショット取得"
@@ -327,11 +339,8 @@ msgstr "切替"
 msgid "Touch keyboard"
 msgstr "タッチキーボード"
 
-msgid "Ultra (60fps)"
-msgstr "ウルトラ (60fps)"
-
 msgid "Upscale Filter"
-msgstr ""
+msgstr "アップスケール フィルター"
 
 msgid "Vol +"
 msgstr "音量 +"
@@ -340,55 +349,25 @@ msgid "Vol -"
 msgstr "音量 -"
 
 msgid "Volume"
-msgstr ""
+msgstr "音量"
 
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#~ msgid "AC"
-#~ msgstr "AC"
+#~ msgid "High (60fps)"
+#~ msgstr "高 (60fps)"
 
-#~ msgid "Balanced"
-#~ msgstr "バランス"
+#~ msgid "Low (30fps)"
+#~ msgstr "低 (30fps)"
 
-#~ msgid "Default"
-#~ msgstr "標準"
+#~ msgid "Mid (30fps)"
+#~ msgstr "中 (30fps)"
 
-#~ msgid "High Perf"
-#~ msgstr "高パフォーマンス"
+#~ msgid "Record"
+#~ msgstr "録画"
 
-#~ msgid "Saver"
-#~ msgstr "セーバー"
+#~ msgid "Recording in progress"
+#~ msgstr "録画実行中"
 
-#~ msgid "Auto"
-#~ msgstr "自動"
-
-#~ msgid "BCC screen"
-#~ msgstr "BCC画面"
-
-#~ msgid "Stuck emulator?"
-#~ msgstr "エミュレータスタック?"
-
-#~ msgid "Video Output"
-#~ msgstr "映像出力"
-
-#~ msgid "Temp:"
-#~ msgstr "温度:"
-
-#~ msgid "Start Recording"
-#~ msgstr "録画開始"
-
-#~ msgid "Status"
-#~ msgstr "ステータス"
-
-#~ msgid "Stop Recording"
-#~ msgstr "録画停止"
-
-#~ msgid "Playing for"
-#~ msgstr "プレイ時間: "
-
-#~ msgid "Ready"
-#~ msgstr "録画可能"
-
-#~ msgid "RECORDING..."
-#~ msgstr "録画中"
+#~ msgid "Ultra (60fps)"
+#~ msgstr "ウルトラ (60fps)"

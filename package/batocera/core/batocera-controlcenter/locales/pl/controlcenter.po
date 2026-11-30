@@ -22,6 +22,9 @@ msgstr "2 sek"
 msgid "5 sec"
 msgstr "5 sek"
 
+msgid "Achievements"
+msgstr ""
+
 msgid "Audio Output"
 msgstr "Wyjście dźwięku"
 
@@ -38,7 +41,7 @@ msgid "Battery"
 msgstr "Bateria"
 
 msgid "Bluetooth"
-msgstr ""
+msgstr "Bluetooth"
 
 msgid "Bright +"
 msgstr "Jasność +"
@@ -50,7 +53,7 @@ msgid "Brightness"
 msgstr ""
 
 msgid "CPU"
-msgstr ""
+msgstr "CPU"
 
 msgid "CPU Temp:"
 msgstr "CPU Temp:"
@@ -61,6 +64,9 @@ msgstr "CPU:"
 msgid "Cancel"
 msgstr "Anuluj"
 
+msgid "Capture"
+msgstr ""
+
 msgid "Close"
 msgstr "Zamknij"
 
@@ -68,6 +74,9 @@ msgid "Confirm"
 msgstr "Potwierdź"
 
 msgid "Control center screen"
+msgstr "Ekran centrum sterowania"
+
+msgid "Duration"
 msgstr ""
 
 msgid "FSR"
@@ -95,7 +104,7 @@ msgid "Free data storage:"
 msgstr "Wolne miejsce:"
 
 msgid "GPU"
-msgstr ""
+msgstr "GPU"
 
 msgid "Game"
 msgstr "Gra"
@@ -106,9 +115,6 @@ msgstr ""
 msgid "Gun"
 msgstr "Broń"
 
-msgid "High (60fps)"
-msgstr "Wysoka (60 kl./s)"
-
 msgid "Immediately (with Control Center)"
 msgstr "Natychmiast (z Centrum Sterowania)"
 
@@ -116,19 +122,22 @@ msgid "Integer"
 msgstr ""
 
 msgid "Kill emulator?"
-msgstr ""
+msgstr "Zamknąć emulator?"
 
 msgid "Kill it!"
 msgstr "Zakończ to!"
+
+msgid "Last clip"
+msgstr ""
+
+msgid "Last shot"
+msgstr ""
 
 msgid "Linear"
 msgstr ""
 
 msgid "Load state"
-msgstr ""
-
-msgid "Low (30fps)"
-msgstr "Niska (30 kl./s)"
+msgstr "Wczytaj stan"
 
 msgid "Manual"
 msgstr "Instrukcja"
@@ -137,16 +146,13 @@ msgid "Map"
 msgstr "Mapa"
 
 msgid "Memory"
-msgstr ""
+msgstr "Pamięć"
 
 msgid "Microphone"
 msgstr "Mikrofon"
 
-msgid "Mid (30fps)"
-msgstr "Średnia (30 kl./s)"
-
 msgid "Monitor"
-msgstr ""
+msgstr "Monitor"
 
 msgid "Mouse Pointer"
 msgstr "Wskaźnik myszy"
@@ -161,7 +167,7 @@ msgid "Nearest"
 msgstr ""
 
 msgid "Network"
-msgstr ""
+msgstr "Sieć"
 
 msgid "Network IP address:"
 msgstr "Adres IP sieci:"
@@ -173,7 +179,7 @@ msgid "No Audio"
 msgstr "Brak dźwięku"
 
 msgid "No game running"
-msgstr ""
+msgstr "Brak uruchomionej gry"
 
 msgid "OFF"
 msgstr "WYŁ"
@@ -203,7 +209,7 @@ msgid "Outputs"
 msgstr "Wyjścia"
 
 msgid "Pause game"
-msgstr ""
+msgstr "Wstrzymaj grę"
 
 msgid "Performance"
 msgstr ""
@@ -215,7 +221,7 @@ msgid "Plane Mode"
 msgstr "Tryb samolotu"
 
 msgid "Plane mode"
-msgstr ""
+msgstr "Tryb samolotowy"
 
 msgid "Platform Profile"
 msgstr ""
@@ -233,6 +239,9 @@ msgid "Previous"
 msgstr "Poprzedni"
 
 msgid "Primary"
+msgstr "Główny"
+
+msgid "Progress"
 msgstr ""
 
 msgid "Quality"
@@ -244,17 +253,14 @@ msgstr "Szybki dostęp"
 msgid "Quit game"
 msgstr "Zakończ grę"
 
-msgid "Record"
-msgstr "Nagraj"
-
 msgid "Record All Screens"
 msgstr "Nagraj wszystkie ekrany"
 
-msgid "Recording in progress"
-msgstr "Nagrywanie w toku"
+msgid "Recording"
+msgstr ""
 
 msgid "Reset game"
-msgstr ""
+msgstr "Zresetuj grę"
 
 msgid "Resolution:"
 msgstr "Rozdzielczość:"
@@ -275,7 +281,7 @@ msgid "Save new state"
 msgstr ""
 
 msgid "Save state"
-msgstr ""
+msgstr "Zapisz stan"
 
 msgid "Scaling"
 msgstr ""
@@ -284,7 +290,7 @@ msgid "Screenshot"
 msgstr "Zrzut ekranu"
 
 msgid "Secondary"
-msgstr ""
+msgstr "Drugi"
 
 msgid "Select"
 msgstr "Wybierz"
@@ -298,6 +304,9 @@ msgstr ""
 msgid "Sharpness -"
 msgstr ""
 
+msgid "Storage"
+msgstr ""
+
 msgid "Stretch"
 msgstr ""
 
@@ -306,6 +315,9 @@ msgstr "System"
 
 msgid "System (Default)"
 msgstr "System (domyślnie)"
+
+msgid "System + Mic"
+msgstr ""
 
 msgid "TDP"
 msgstr ""
@@ -320,16 +332,13 @@ msgid "Take screenshot"
 msgstr "Zrób zrzut ekranu"
 
 msgid "Temperature"
-msgstr ""
+msgstr "Temperatura"
 
 msgid "Toggle"
 msgstr "Przełącz"
 
 msgid "Touch keyboard"
 msgstr "Klawiatura dotykowa"
-
-msgid "Ultra (60fps)"
-msgstr "Ultra (60 kl./s)"
 
 msgid "Upscale Filter"
 msgstr ""
@@ -344,7 +353,25 @@ msgid "Volume"
 msgstr ""
 
 msgid "Wi-Fi"
-msgstr ""
+msgstr "Wi-Fi"
+
+#~ msgid "High (60fps)"
+#~ msgstr "Wysoka (60 kl./s)"
+
+#~ msgid "Low (30fps)"
+#~ msgstr "Niska (30 kl./s)"
+
+#~ msgid "Mid (30fps)"
+#~ msgstr "Średnia (30 kl./s)"
+
+#~ msgid "Record"
+#~ msgstr "Nagraj"
+
+#~ msgid "Recording in progress"
+#~ msgstr "Nagrywanie w toku"
+
+#~ msgid "Ultra (60fps)"
+#~ msgstr "Ultra (60 kl./s)"
 
 #~ msgid "AC"
 #~ msgstr "AC"

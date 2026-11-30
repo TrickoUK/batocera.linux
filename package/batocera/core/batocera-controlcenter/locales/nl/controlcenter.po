@@ -24,6 +24,9 @@ msgstr "2 seconden"
 msgid "5 sec"
 msgstr "5 seconden"
 
+msgid "Achievements"
+msgstr ""
+
 msgid "Audio Output"
 msgstr "Audio-uitvoer"
 
@@ -63,6 +66,9 @@ msgstr "CPU:"
 msgid "Cancel"
 msgstr "Annuleren"
 
+msgid "Capture"
+msgstr ""
+
 msgid "Close"
 msgstr "Sluiten"
 
@@ -70,6 +76,9 @@ msgid "Confirm"
 msgstr "Bevestig"
 
 msgid "Control center screen"
+msgstr ""
+
+msgid "Duration"
 msgstr ""
 
 msgid "FSR"
@@ -108,9 +117,6 @@ msgstr ""
 msgid "Gun"
 msgstr "Pistool"
 
-msgid "High (60fps)"
-msgstr "Hoog (60 fps)"
-
 msgid "Immediately (with Control Center)"
 msgstr "Direct (via Control Center)"
 
@@ -123,14 +129,17 @@ msgstr ""
 msgid "Kill it!"
 msgstr "Maak er een einde aan!"
 
+msgid "Last clip"
+msgstr ""
+
+msgid "Last shot"
+msgstr ""
+
 msgid "Linear"
 msgstr ""
 
 msgid "Load state"
 msgstr ""
-
-msgid "Low (30fps)"
-msgstr "Laag (30fps)"
 
 msgid "Manual"
 msgstr "Handmatig"
@@ -143,9 +152,6 @@ msgstr ""
 
 msgid "Microphone"
 msgstr "Microfoon"
-
-msgid "Mid (30fps)"
-msgstr "Gemiddeld (30 fps)"
 
 msgid "Monitor"
 msgstr ""
@@ -237,6 +243,9 @@ msgstr "Vorige"
 msgid "Primary"
 msgstr ""
 
+msgid "Progress"
+msgstr ""
+
 msgid "Quality"
 msgstr "Kwaliteit"
 
@@ -246,14 +255,11 @@ msgstr "Snelle Toegang"
 msgid "Quit game"
 msgstr "Stop het spel"
 
-msgid "Record"
-msgstr "Opnemen"
-
 msgid "Record All Screens"
 msgstr "Neem alle schermen op"
 
-msgid "Recording in progress"
-msgstr "Opname bezig"
+msgid "Recording"
+msgstr ""
 
 msgid "Reset game"
 msgstr ""
@@ -300,6 +306,9 @@ msgstr ""
 msgid "Sharpness -"
 msgstr ""
 
+msgid "Storage"
+msgstr ""
+
 msgid "Stretch"
 msgstr ""
 
@@ -308,6 +317,9 @@ msgstr "Systeem"
 
 msgid "System (Default)"
 msgstr "Systeem (Standaard)"
+
+msgid "System + Mic"
+msgstr ""
 
 msgid "TDP"
 msgstr ""
@@ -330,9 +342,6 @@ msgstr "Schakelaar"
 msgid "Touch keyboard"
 msgstr "Touch-toetsenbord"
 
-msgid "Ultra (60fps)"
-msgstr "Ultra (60fps)"
-
 msgid "Upscale Filter"
 msgstr ""
 
@@ -347,6 +356,24 @@ msgstr ""
 
 msgid "Wi-Fi"
 msgstr ""
+
+#~ msgid "High (60fps)"
+#~ msgstr "Hoog (60 fps)"
+
+#~ msgid "Low (30fps)"
+#~ msgstr "Laag (30fps)"
+
+#~ msgid "Mid (30fps)"
+#~ msgstr "Gemiddeld (30 fps)"
+
+#~ msgid "Record"
+#~ msgstr "Opnemen"
+
+#~ msgid "Recording in progress"
+#~ msgstr "Opname bezig"
+
+#~ msgid "Ultra (60fps)"
+#~ msgstr "Ultra (60fps)"
 
 #~ msgid "AC"
 #~ msgstr "AC"
