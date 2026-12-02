@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-GAELCO_LOADER_VERSION = 9424a7e48a2b5f743b2e5ab742775d8fa4684eae
+GAELCO_LOADER_VERSION = 538038f4c754bffc00789de6421c50917a6308d4
 GAELCO_LOADER_SITE = $(call github,bobbydilley,gaelco-loader,$(GAELCO_LOADER_VERSION))
 GAELCO_LOADER_LICENSE = CC-BY-NC-SA-4.0
 GAELCO_LOADER_LICENSE_FILES = LICENSE
@@ -30,6 +30,9 @@ GAELCO_LOADER_DEPENDENCIES = libchdr sdl2 xlib_libX11 xlib_libXxf86vm
 
 # find_program() ignores the sysroot, so point CMake at the target sdl2-config
 GAELCO_LOADER_CONF_OPTS = -DSDL2_CONFIG=$(STAGING_DIR)/usr/bin/sdl2-config
+# The preload wraps both open and open64, which 64-bit off_t would turn into one symbol
+GAELCO_LOADER_CONF_OPTS += \
+	-DCMAKE_C_FLAGS="$(filter-out -D_FILE_OFFSET_BITS=64,$(TARGET_CFLAGS))"
 
 define GAELCO_LOADER_INSTALL_TARGET_CMDS
 	mkdir -p $(TARGET_DIR)/usr/bin/gaelco-loader
