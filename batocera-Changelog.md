@@ -2,6 +2,7 @@
 ### Special Notes
 - SM2-Emu is now Keisho and replaces Supermodel for Model 3
   SM2-Emu and Supermodel settings, saves and NVRAM move over on the first launch; Supermodel save states can't be loaded and stay in saves/supermodel
+- Amlogic A311D2 moves from the vendor kernel to mainline Linux, with a source-built U-Boot
 - Orange Pi 5 Max and 5 Ultra move to the RK3588 mainline kernel, with Wi-Fi through the bcmdhd driver
 - Orange Pi 5 Pro, Banana Pi M7 / ArmSoM Sige7, NanoPi M6, Firefly ROC-RK3588S-PC / Station M3 and Mekotronics R58X move to the RK3588 mainline kernel, the RK3588 vendor kernel image is removed
 - Orange Pi 4A (T527) moves from the vendor 5.15 kernel to mainline Linux 7.3.5 with mainline U-Boot
@@ -12,6 +13,7 @@
 - Initial support for the Avaota A1
 - Initial support for the Radxa Cubie A5E
 ### Added
+- Amlogic A311D2 Vulkan support through PanVK
 - ArcadeDuck for the PlayStation-based arcade boards on x86_64: Sony ZN-1 and ZN-2, Namco System 11 and 12, Taito FX-1 and G-Net, Tecmo TPS, Konami GV and GQ, each a new system with MAME as the alternative, and lightguns per player
 - Azahar save and load state hotkeys
 - Battery charging mode option (fast, standard or long life, which stops at about 80%) on devices whose firmware offers it, such as the Legion Go
@@ -26,13 +28,15 @@
     - Visible in-game with the Output tab
     - Windows games run inside gamescope use WINE Proton unless a runner is chosen
 - FightBox R10-PRO controller configuration
-- Gaelco Loader for the PC-based Gaelco arcade games (Tokyo Cop, Ring Riders and Championship Tuning Race) on x86_64, run straight from their MAME CHD images
+- Gaelco Loader for the PC-based Gaelco arcade games (Tokyo Cop, Ring Riders and Championship Tuning Race) on x86_64 and Qualcomm boards, run straight from their MAME CHD images
 - Half-Life 1: Counter-Strike 1.6 support
 - Handheld LED battery mode: the joystick LEDs show the battery level, with levels, colours and effects set in EmulationStation, and LED colour presets
 - Keisho Model 3 emulation, with surround sound and cabinet outputs options
 - KICKPI K3B Wi-Fi and Bluetooth
+- Libretro-ColorTVGame for the new Nintendo Color TV-Game system, games built in so no ROMs are needed
 - Libretro-ZEsarPCW for the Amstrad PCW, default as it needs no BIOS
 - OpenCDI as the default Philips CD-i emulator, with Digital Video Cartridge (FMV) support and save states
+- OpenRaven for Halo: Fireteam Raven on x86_64, in the new Raw Thrills system, with light gun support
 - RetroAchievements hardcore mode can be set per system and per game
 - Retroid Pocket Flip 2 internal microphone
 - RomM PS3 games and DLC install
@@ -51,6 +55,7 @@
 - Collective Minds PS4 Chat Boost keyboard input was ignored and the device was seen as a joystick
 - Descent 1 shareware crashed at start while loading its sounds
 - Dolphin pad profiles were not matched to the right controller when several of the same controller model were connected
+- Dolphin stayed on the launch screen behind the bezel on NVIDIA GPUs
 - EmulationStation froze at the screensaver with "stop music on screensaver" on
 - EmulationStation message box buttons ran off the screen when they did not fit
 - evmapy stopped at startup if an input device disappeared during its scan, leaving the game without hotkeys
@@ -82,6 +87,8 @@
 - System upgrades deleted preshare.sh, postshare.sh and network-connman.config from the boot partition
 - The boot logo was cropped on ultra-wide screens
 - The netplay password was shown in the batocera-launch debug log
+- UZDoom failed with "Unsupported OpenGL version" on the x86-64-v3 image
+- UZDoom showed a black screen in some maps with OpenGL
 - UZDoom wrote no log file and failed to start on GLES-only GPUs (PowerVR)
 - Visual Pinball on Wayland (labwc): the playfield lost keyboard and controller focus to the backglass and needed alt-tab, and the score view was not placed on the third screen
 - Wayland (labwc): a second screen was not placed beside the first unless a display position was set
@@ -139,6 +146,7 @@
 - ShadPS4 to v.0.21.0
 - Snes9x to Sep 24, 2026 build
 - TIC-80 to v1.4.1
+- UZDoom to Nov 30, 2026 build, with OpenGL ES on x86
 - Visual Pinball to Nov 25, 2026 build
 - Vita3k to Nov 19, 2026 build
 - Xash3D-FWGS (Half-Life engine) HLSDK mobile_hacks to Nov 7, 2026 build
@@ -148,6 +156,8 @@
 - Ymir to v0.4.1
 ### System
 - Allwinner H700 device kernel updated to 7.3.5
+- ALSA library to 1.2.16.1
+- Amlogic A311D2 kernel updated to 7.3.7
 - Armbian firmware to Nov 18, 2026 build
 - D7VK to v2.4
 - DXVK-NVAPI to v0.9.3
@@ -155,7 +165,8 @@
 - libchdr (Nov 28, 2026), for reading CHD disk images
 - Mesa3D to 26.3.1
 - Nvidia 580 Legacy driver to 580.196.07
-- Nvidia Open Production driver to 620.73.04
+- Nvidia Open Production driver to 620.85.02
+- Picom to v13
 - Qualcomm QCS6490 device kernel updated to 7.3.5
 - Qualcomm SM4450 device kernel updated to 7.3.5
 - Qualcomm SM6115 device kernel updated to 7.3.5

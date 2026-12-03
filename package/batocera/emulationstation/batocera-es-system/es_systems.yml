@@ -2276,6 +2276,18 @@ cassettevision:
   release: 1981
   hardware: console
 
+colortvgame:
+  name:       Color TV-Game
+  manufacturer: Nintendo
+  release: 1977
+  hardware: console
+  comment_en: |
+    Color TV-Game Simulator has its games built in, so no ROMs or BIOS are needed.
+    The .ctg files here only select a game. Delete this folder to restore them.
+  comment_fr: |
+    Color TV-Game Simulator contient ses jeux, aucune ROM ni BIOS n'est nécessaire.
+    Les fichiers .ctg présents ici sélectionnent seulement un jeu. Supprimez ce dossier pour les restaurer.
+
 sonicretro:
   name:       Sonic Retro Engine
   manufacturer: Sega
@@ -4727,6 +4739,51 @@ lindbergh:
   comment_br: |
     Para mais informações: https://wiki.batocera.org/systems:lindbergh
 
+rawthrills:
+  name: Raw Thrills
+  manufacturer: Raw Thrills
+  release: 2018
+  hardware: arcade
+  platform: rawthrills, arcade
+  comment_en: |
+    Raw Thrills PC-based arcade games, run with their own Linux programs.
+
+    Game                       Folder contents                     Launch file
+    ----                     | ---------------                   | -----------
+    Halo: Fireteam Raven     | pm/g7/halo (v3.11, unencrypted)    | Halo Fireteam Raven.game
+
+    Put each game in its own folder with an empty launch file beside the pm folder, e.g.
+    Halo Fireteam Raven/pm/g7/halo/game
+    Halo Fireteam Raven/pm/g7/halo/halo.so
+    Halo Fireteam Raven/Halo Fireteam Raven.game
+    A folder packed as Halo Fireteam Raven.squashfs works too.
+    Name the launch file or squashfs after the game: ES shows that name as the title.
+
+    Halo needs the decrypted v3.11 program (game and halo.so); the HASP-locked cabinet program does not run.
+
+    Controls: right or left stick aims, R2 fires, L2 throws a grenade, R1 reloads, Start joins, L3 opens the operator menu.
+    Light guns: the trigger fires, the right button reloads, button 2 throws a grenade, the middle button joins.
+    F1 opens OpenRaven's settings. Settings are kept in system/configs/openraven, cabinet data in saves/rawthrills.
+  comment_fr: |
+    Jeux d'arcade Raw Thrills sur base PC, lancés avec leurs propres programmes Linux.
+
+    Jeu                        Contenu du dossier                  Fichier de lancement
+    ----                     | ---------------                   | -----------
+    Halo: Fireteam Raven     | pm/g7/halo (v3.11, non chiffré)    | Halo Fireteam Raven.game
+
+    Placez chaque jeu dans son propre dossier avec un fichier de lancement vide à côté du dossier pm, par exemple :
+    Halo Fireteam Raven/pm/g7/halo/game
+    Halo Fireteam Raven/pm/g7/halo/halo.so
+    Halo Fireteam Raven/Halo Fireteam Raven.game
+    Un dossier compressé en Halo Fireteam Raven.squashfs fonctionne aussi.
+    Nommez le fichier de lancement ou le squashfs d'après le jeu : ES affiche ce nom comme titre.
+
+    Halo a besoin du programme v3.11 déchiffré (game et halo.so) ; le programme de la borne verrouillé par HASP ne fonctionne pas.
+
+    Commandes : le stick droit ou gauche vise, R2 tire, L2 lance une grenade, R1 recharge, Start rejoint la partie, L3 ouvre le menu opérateur.
+    Pistolets : la gâchette tire, le bouton droit recharge, le bouton 2 lance une grenade, le bouton du milieu rejoint la partie.
+    F1 ouvre les réglages d'OpenRaven. Les réglages sont dans system/configs/openraven, les données de la borne dans saves/rawthrills.
+
 oricatmos:
   name: Oric Atmos
   manufacturer: Tangerine Computer Systems
@@ -4955,10 +5012,12 @@ taitognet:
   platform: taito, arcade
   comment_en: |
     Add your MAME compatible Taito G-Net roms here.
+    Each game is a CHD; keep it in its set folder (e.g. raycris/raycris.chd).
     Put the BIOS set for the game's board (coh3002t.zip, or coh1002t.zip for the ZN-1 based card) in /userdata/bios.
     Games run with ArcadeDuck, with MAME as the alternative.
   comment_fr: |
     Ajoutez ici vos roms Taito G-Net compatibles MAME.
+    Chaque jeu est un CHD ; gardez-le dans le dossier de son set (ex. raycris/raycris.chd).
     Placez le BIOS correspondant à la carte du jeu (coh3002t.zip, ou coh1002t.zip pour la carte basée sur le ZN-1) dans /userdata/bios.
     Les jeux tournent avec ArcadeDuck, avec MAME comme alternative.
 
