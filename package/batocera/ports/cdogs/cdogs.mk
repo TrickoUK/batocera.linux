@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-CDOGS_VERSION = 2.4.0
+CDOGS_VERSION = 2.5.0
 CDOGS_SITE = $(call github,cxong,cdogs-sdl,$(CDOGS_VERSION))
 
 CDOGS_DEPENDENCIES = sdl2 sdl2_image sdl2_mixer python-protobuf enet
@@ -30,8 +30,6 @@ define CDOGS_INSTALL_TARGET_CMDS
     # cp -pav $(@D)/missions $(TARGET_DIR)/usr/share/batocera/datainit/roms/cdogs
     # cp -pav $(@D)/music $(TARGET_DIR)/usr/share/batocera/datainit/roms/cdogs
     # cp -pav $(@D)/sounds $(TARGET_DIR)/usr/share/batocera/datainit/roms/cdogs
-    # cp -f $(BR2_EXTERNAL_BATOCERA_PATH)/package/batocera/ports/cdogs/gamecontrollerdb.txt \
-        $(TARGET_DIR)/usr/share/batocera/datainit/roms/cdogs/data
 endef
 
 $(eval $(cmake-package))

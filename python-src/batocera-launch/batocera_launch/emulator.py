@@ -48,7 +48,7 @@ from .devices.hotkeygen import HotkeygenManager
 from .devices.mouse import prepare_mouse
 from .devices.sinden import sinden_gun_modes
 from .devices.trackballspinner import TrackballSpinner, TrackballSpinnerList
-from .devices.video import get_screens, prepare_resolution
+from .devices.video import get_current_output, get_screens, prepare_resolution
 from .devices.wheels import configure_wheels
 from .draw.bezel import bezel_overlay
 from .exceptions import UnknownEmulator
@@ -845,7 +845,7 @@ class Emulator(AbstractAsyncContextManager['Emulator', bool | None], ABC):
         except Exception:
             _logger.exception('Failed to generate the gun help image')
 
-    def draw_gun_borders(self) -> None:
+    async def draw_gun_borders(self) -> None:
         if self.handles_bezels or self.config.get_bool('hud_support'):
             _logger.debug('skipping drawing gun borders for emulator %s', self.config.emulator)
             return
@@ -857,7 +857,9 @@ class Emulator(AbstractAsyncContextManager['Emulator', bool | None], ABC):
             try:
                 from .draw.gun_borders import draw_gun_borders
 
-                draw_gun_borders(gun_borders_dimensions, self.gun_borders_color, self.guns_border_ratio)
+                draw_gun_borders(
+                    gun_borders_dimensions, self.gun_borders_color, self.guns_border_ratio, await get_current_output()
+                )
             except Exception:
                 _logger.exception('Failed to draw gun borders')
 
@@ -950,7 +952,7 @@ class Emulator(AbstractAsyncContextManager['Emulator', bool | None], ABC):
                     self.prepare_gun_help()
 
                     if self.config.use_guns and self.guns:
-                        self.draw_gun_borders()
+                        await self.draw_gun_borders()
 
                     await self.__plugins.ready()
 
