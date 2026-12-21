@@ -60,14 +60,9 @@ BR2_PACKAGE_BATOCERA_RETROARCH=y
 # Arcade systems: MAME, FBNeo, MAME2003-Plus, laserdisc, Model 2/3, etc.
 BR2_PACKAGE_BATOCERA_ARCADE_SYSTEMS=y
 
-# Standalone MAME (GroovyMAME), as an extra selectable core alongside
-# libretro-mame. board/batocera/x86/local-patches/no-mame.patch comments out
-# ARCADE_SYSTEMS' own `select BR2_PACKAGE_MAME` fork-wide (it's a shared
-# Config.in file, applied identically to every x86 board), so it has to be
-# opted back into per-board here instead. Enabled identically on
-# x86_64-focused and zen3-focused (2026-09-19: the two boards must differ only
-# in display stack — an earlier x86-only restriction was dropped).
-BR2_PACKAGE_MAME=y
+# Standalone MAME (GroovyMAME) is deliberately not built: libretro-mame is the
+# only MAME. no-mame.patch stops ARCADE_SYSTEMS from selecting it. To bring it
+# back, set BR2_PACKAGE_MAME=y here.
 
 # Manufacturer-scoped umbrellas (fork-only Config.in, see
 # package/batocera/focused-system/manufacturer-systems/Config.in). Each one
@@ -127,6 +122,11 @@ BR2_PACKAGE_XEMU=y
 # its own emulator fork (xemu-chihiro) on 2026-09-28; xemu itself no longer
 # lists the chihiro system, so without this the system disappears.
 BR2_PACKAGE_XEMU_CHIHIRO=y
+
+# Raw Thrills PC-based arcade (Halo: Fireteam Raven via OpenRaven): the
+# "rawthrills" ES system. Only pulled in by BATOCERA_ALL_SYSTEMS upstream
+# (batocera-system/Config.in), so opt in here.
+BR2_PACKAGE_OPENRAVEN=y
 
 # Steam (Flatpak): batocera-steam provides the "steam" ES system and the
 # batocera-steam/batocera-steam-update launcher scripts. It's only pulled in

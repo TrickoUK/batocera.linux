@@ -109,5 +109,14 @@ define LIBRETRO_MAME_INSTALL_TARGET_CMDS
         $(TARGET_DIR)/usr/bin/mame/plugins
 endef
 
+# batocera-launch reads software lists from /usr/bin/mame/hash, which only the
+# standalone mame package installs. Without it, point that path at our own lists.
+ifneq ($(BR2_PACKAGE_MAME),y)
+define LIBRETRO_MAME_LINK_SOFTWARE_LISTS
+    ln -sfn /usr/share/lr-mame/hash $(TARGET_DIR)/usr/bin/mame/hash
+endef
+LIBRETRO_MAME_POST_INSTALL_TARGET_HOOKS += LIBRETRO_MAME_LINK_SOFTWARE_LISTS
+endif
+
 $(eval $(generic-package))
 $(eval $(emulator-info-package))
