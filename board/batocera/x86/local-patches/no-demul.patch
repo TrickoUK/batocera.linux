@@ -1,0 +1,13 @@
+--- a/package/batocera/core/batocera-system/Config.in
++++ b/package/batocera/core/batocera-system/Config.in
+@@ -1124,8 +1124,8 @@
+ 	# Naomi and Atomiswave
+ 	select BR2_PACKAGE_BATOCERA_SEGADC
+ 
+-	# Demul emulator - multiple Sega arcade systems
+-	select BR2_PACKAGE_DEMUL		if BR2_PACKAGE_BATOCERA_WINE
++	# Disabled for this fork: Demul dropped (Odin/MAME cover the Sega arcade systems).
++	# select BR2_PACKAGE_DEMUL		if BR2_PACKAGE_BATOCERA_WINE
+ 
+ 	# Laserdic emulation
+ 	select BR2_PACKAGE_HYPSEUS_SINGE		   # ALL

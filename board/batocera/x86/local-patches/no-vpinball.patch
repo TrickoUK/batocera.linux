@@ -1,7 +1,6 @@
-diff --git a/package/batocera/core/batocera-system/Config.in b/package/batocera/core/batocera-system/Config.in
 --- a/package/batocera/core/batocera-system/Config.in
 +++ b/package/batocera/core/batocera-system/Config.in
-@@ -405,11 +405,18 @@
+@@ -422,11 +422,18 @@
  												 BR2_PACKAGE_BATOCERA_TARGET_BCM2712
  
  	# screens
@@ -25,14 +24,12 @@ diff --git a/package/batocera/core/batocera-system/Config.in b/package/batocera/
  	select BR2_PACKAGE_SDL2_TOUCH_TEST    # ALL
  
  	# swap
-@@ -1701,14 +1708,19 @@
+@@ -1667,12 +1674,17 @@
  										   BR2_PACKAGE_BATOCERA_TARGET_SM8750
  
  	# Pinball
 -	select BR2_PACKAGE_VPINBALL			if BR2_PACKAGE_BATOCERA_TARGET_X86_64_ANY      || \
--	                                       BR2_PACKAGE_BATOCERA_TARGET_RK3588          || \
--										   BR2_PACKAGE_BATOCERA_TARGET_RK3588_SDIO     || \
--										   BR2_PACKAGE_BATOCERA_TARGET_RK3588_MAINLINE || \
+-										   BR2_PACKAGE_BATOCERA_TARGET_RK3588 || \
 -										   BR2_PACKAGE_BATOCERA_TARGET_SM8250          || \
 -										   BR2_PACKAGE_BATOCERA_TARGET_SM8550          || \
 -										   BR2_PACKAGE_BATOCERA_TARGET_SM8650          || \
@@ -43,13 +40,11 @@ diff --git a/package/batocera/core/batocera-system/Config.in b/package/batocera/
 +	# BATOCERA_BACKGLASS -> pywebview -> webkitgtk), one of the most
 +	# expensive packages to compile in the whole build.
 +	# select BR2_PACKAGE_VPINBALL			if BR2_PACKAGE_BATOCERA_TARGET_X86_64_ANY      || \
-+	#                                       BR2_PACKAGE_BATOCERA_TARGET_RK3588          || \
-+	# 									   BR2_PACKAGE_BATOCERA_TARGET_RK3588_SDIO     || \
-+	# 									   BR2_PACKAGE_BATOCERA_TARGET_RK3588_MAINLINE || \
-+	# 									   BR2_PACKAGE_BATOCERA_TARGET_SM8250          || \
-+	# 									   BR2_PACKAGE_BATOCERA_TARGET_SM8550          || \
-+	# 									   BR2_PACKAGE_BATOCERA_TARGET_SM8650          || \
-+	# 									   BR2_PACKAGE_BATOCERA_TARGET_SM8750
++	# BR2_PACKAGE_BATOCERA_TARGET_RK3588 || \
++	# BR2_PACKAGE_BATOCERA_TARGET_SM8250          || \
++	# BR2_PACKAGE_BATOCERA_TARGET_SM8550          || \
++	# BR2_PACKAGE_BATOCERA_TARGET_SM8650          || \
++	# BR2_PACKAGE_BATOCERA_TARGET_SM8750
  
  	# Panasonic 3DO
  	select BR2_PACKAGE_LIBRETRO_OPERA    if !BR2_PACKAGE_BATOCERA_TARGET_BCM2835	&& \

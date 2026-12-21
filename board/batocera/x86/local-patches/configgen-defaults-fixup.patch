@@ -1,8 +1,6 @@
-diff --git a/python-src/batocera-launch/resources/defaults/config-x86_64.yml b/python-src/batocera-launch/resources/defaults/config-x86_64.yml
-index f9b055c319..0581885c7b 100644
 --- a/python-src/batocera-launch/resources/defaults/config-x86_64.yml
 +++ b/python-src/batocera-launch/resources/defaults/config-x86_64.yml
-@@ -15,58 +15,62 @@ saturn:
+@@ -15,58 +15,62 @@
    emulator: libretro
    core:     beetle-saturn
  n64:
@@ -23,8 +21,8 @@ index f9b055c319..0581885c7b 100644
 +  emulator: libretro
    core:     mame
  cdi:
--  emulator: mame
--  core:     mame
+-  emulator: opencdi
+-  core:     opencdi
 +  emulator: libretro
 +  core:     same_cdi
  advision:
@@ -81,7 +79,7 @@ index f9b055c319..0581885c7b 100644
    core:     mame
  arcadia:
    emulator: libretro
-@@ -74,61 +78,61 @@ arcadia:
+@@ -74,61 +78,61 @@
    options:
      sharemameart: 0
  gmaster:
@@ -154,16 +152,16 @@ index f9b055c319..0581885c7b 100644
 +  emulator: libretro
    core:     mame
  gp32:
--  emulator: mame
-+  emulator: libretro
-   core:     mame
+   emulator: libretro
+-  core:     gp32emu
++  core:     mame
  laser310:
 -  emulator: mame
 +  emulator: libretro
    core:     mame
  psvita:
    options:
-@@ -149,5 +153,57 @@ quake3:
+@@ -152,8 +156,60 @@
    emulator: vkquake3
    core:     vkquake3
  oricatmos:
@@ -223,3 +221,6 @@ index f9b055c319..0581885c7b 100644
 +uzebox:
 +  emulator: libretro
 +  core:     mame
+ gaelco:
+   emulator: odin
+   core:     odin
