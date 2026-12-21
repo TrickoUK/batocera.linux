@@ -6,8 +6,8 @@
 # ParaLLEl DC (libretro/parallel-dc), the successor of the libretro Flycast
 # core. batocera keeps calling it "flycast"; the library is
 # parallel_dc_libretro.so (batocera_launch_libretro/cores/flycast.py).
-# Version: Commits on Nov 22, 2026
-LIBRETRO_FLYCAST_VERSION = ef4c75545613a608e039b29a2b7efc6bf80547ef
+# Version: Commits on Dec 9, 2026
+LIBRETRO_FLYCAST_VERSION = ef852eecb1f728dc2329c9d8f107bccdb0d54c7f
 LIBRETRO_FLYCAST_SITE = $(call github,libretro,parallel-dc,$(LIBRETRO_FLYCAST_VERSION))
 LIBRETRO_FLYCAST_LICENSE = GPLv2
 LIBRETRO_FLYCAST_DEPENDENCIES = retroarch

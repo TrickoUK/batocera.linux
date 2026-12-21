@@ -1,6 +1,6 @@
 diff -ruN a/libretro/USB.c b/libretro/USB.c
---- a/libretro/USB.c	2026-11-21 12:59:33.253968260 +0000
-+++ b/libretro/USB.c	2026-11-21 13:00:38.646133256 +0000
+--- a/libretro/USB.c	2026-11-30 17:12:07.897943509 +0100
++++ b/libretro/USB.c	2026-11-30 17:12:08.579576017 +0100
 @@ -19,6 +19,7 @@
  #include "../pcsx2/USB/USB.h"
  #include "../pcsx2/USB/usb-host.h"
@@ -124,9 +124,9 @@ diff -ruN a/libretro/USB.c b/libretro/USB.c
  		usb_hid_freeze(dev, st);
  }
 diff -ruN a/pcsx2/CMakeLists.txt b/pcsx2/CMakeLists.txt
---- a/pcsx2/CMakeLists.txt	2026-11-21 12:59:33.263317109 +0000
-+++ b/pcsx2/CMakeLists.txt	2026-11-21 13:00:38.644888058 +0000
-@@ -848,6 +848,7 @@
+--- a/pcsx2/CMakeLists.txt	2026-11-30 17:12:07.907027873 +0100
++++ b/pcsx2/CMakeLists.txt	2026-11-30 17:12:08.579727370 +0100
+@@ -836,6 +836,7 @@
  	USB/libretro-usb/core.c
  	USB/libretro-usb/desc.c
  	USB/libretro-usb/hid.c
@@ -134,7 +134,7 @@ diff -ruN a/pcsx2/CMakeLists.txt b/pcsx2/CMakeLists.txt
  	USB/libretro-usb/usb-hid.c
  	USB/libretro-usb/usb-ohci.c
  	USB/libretro-usb/ohci_dma.c
-@@ -873,6 +874,7 @@
+@@ -861,6 +862,7 @@
  	USB/libretro-usb/hid.h
  	USB/libretro-usb/qusb.h
  	USB/libretro-usb/queue.h
@@ -143,12 +143,12 @@ diff -ruN a/pcsx2/CMakeLists.txt b/pcsx2/CMakeLists.txt
  	USB/libretro-usb/usb-state.h
  	USB/usb-host.h
 diff -ruN a/pcsx2/PAD/PAD.c b/pcsx2/PAD/PAD.c
---- a/pcsx2/PAD/PAD.c	2026-11-21 12:59:33.289742236 +0000
-+++ b/pcsx2/PAD/PAD.c	2026-11-21 13:00:38.647670981 +0000
-@@ -172,6 +172,11 @@
- 	u8  analog[12];
- 	u8  keys[RETROK_LAST / 8 + 1];
- 	u8  mouse_buttons;
+--- a/pcsx2/PAD/PAD.c	2026-11-30 17:12:07.933314216 +0100
++++ b/pcsx2/PAD/PAD.c	2026-11-30 17:12:08.580930170 +0100
+@@ -175,6 +175,11 @@
+ 	/* Counts the presses of the analog_combo; each one the EE has not
+ 	 * seen yet is a press of the ANALOG button. */
+ 	u8  analog_toggles;
 +	/* USB GunCon2: absolute aim, off-screen flag and the buttons as a
 +	 * mask of RETRO_DEVICE_ID_LIGHTGUN_* ids. */
 +	s16 gun_x, gun_y;
@@ -157,7 +157,7 @@ diff -ruN a/pcsx2/PAD/PAD.c b/pcsx2/PAD/PAD.c
  };
  /* Indexed by SIO pad (sioConvertPortAndSlotToPad); see pad_for_port. */
  static struct pad_input pad_staged[NUM_CONTROLLER_PORTS];
-@@ -234,6 +239,16 @@
+@@ -242,6 +247,16 @@
  	in = &pad_live[pad];
  	if (device == RETRO_DEVICE_KEYBOARD)
  		return id < RETROK_LAST && ((in->keys[id >> 3] >> (id & 7)) & 1);
@@ -174,7 +174,7 @@ diff -ruN a/pcsx2/PAD/PAD.c b/pcsx2/PAD/PAD.c
  	if (device != RETRO_DEVICE_MOUSE)
  		return 0;
  	switch (id)
-@@ -431,6 +446,7 @@
+@@ -439,6 +454,7 @@
  		{ "USB Keyboard", RETRO_DEVICE_KEYBOARD },
  		{ "USB Mouse", RETRO_DEVICE_MOUSE },
  		{ "USB Keyboard + Mouse", RETRO_DEVICE_KEYBOARD_AND_MOUSE },
@@ -182,7 +182,7 @@ diff -ruN a/pcsx2/PAD/PAD.c b/pcsx2/PAD/PAD.c
  		{ NULL, 0 }
  	};
  	/* The PS2 has two USB ports; a multitap slot takes only a pad. */
-@@ -545,6 +561,26 @@
+@@ -562,6 +578,26 @@
  				| (input_cb(port, RETRO_DEVICE_MOUSE, 0, RETRO_DEVICE_ID_MOUSE_MIDDLE) ? 4 : 0));
  		}
  
@@ -209,7 +209,7 @@ diff -ruN a/pcsx2/PAD/PAD.c b/pcsx2/PAD/PAD.c
  		pad_staged[pad].buttons = new_button_mask;
  		pad_staged[pad].lx      = new_lx;
  		pad_staged[pad].ly      = new_ly;
-@@ -617,6 +653,13 @@
+@@ -634,6 +670,13 @@
  				USBSetPortDevice(0, USB_DEV_KEYBOARD, port);
  				USBSetPortDevice(1, USB_DEV_MOUSE, port);
  				break;
@@ -225,7 +225,7 @@ diff -ruN a/pcsx2/PAD/PAD.c b/pcsx2/PAD/PAD.c
  				if (port < 2)
 diff -ruN a/pcsx2/USB/libretro-usb/usb-guncon2.c b/pcsx2/USB/libretro-usb/usb-guncon2.c
 --- a/pcsx2/USB/libretro-usb/usb-guncon2.c	1970-01-01 01:00:00.000000000 +0100
-+++ b/pcsx2/USB/libretro-usb/usb-guncon2.c	2026-11-21 13:00:56.914384118 +0000
++++ b/pcsx2/USB/libretro-usb/usb-guncon2.c	1970-01-01 01:00:00.000000000 +0100
 @@ -0,0 +1,478 @@
 +/*  PCSX2 - PS2 Emulator for PCs
 + *  Copyright (C) 2002-2021  PCSX2 Dev Team
@@ -707,7 +707,7 @@ diff -ruN a/pcsx2/USB/libretro-usb/usb-guncon2.c b/pcsx2/USB/libretro-usb/usb-gu
 +}
 diff -ruN a/pcsx2/USB/libretro-usb/usb-guncon2.h b/pcsx2/USB/libretro-usb/usb-guncon2.h
 --- a/pcsx2/USB/libretro-usb/usb-guncon2.h	1970-01-01 01:00:00.000000000 +0100
-+++ b/pcsx2/USB/libretro-usb/usb-guncon2.h	2026-11-21 13:00:15.444359710 +0000
++++ b/pcsx2/USB/libretro-usb/usb-guncon2.h	1970-01-01 01:00:00.000000000 +0100
 @@ -0,0 +1,38 @@
 +/*  PCSX2 - PS2 Emulator for PCs
 + *  Copyright (C) 2002-2021  PCSX2 Dev Team
@@ -748,8 +748,8 @@ diff -ruN a/pcsx2/USB/libretro-usb/usb-guncon2.h b/pcsx2/USB/libretro-usb/usb-gu
 +}
 +#endif
 diff -ruN a/pcsx2/USB/USB.h b/pcsx2/USB/USB.h
---- a/pcsx2/USB/USB.h	2026-11-21 12:59:33.291950251 +0000
-+++ b/pcsx2/USB/USB.h	2026-11-21 13:00:38.644429621 +0000
+--- a/pcsx2/USB/USB.h	2026-11-30 17:12:07.935492732 +0100
++++ b/pcsx2/USB/USB.h	2026-11-30 17:12:08.580343382 +0100
 @@ -29,7 +29,8 @@
  {
  	USB_DEV_NONE = 0,
