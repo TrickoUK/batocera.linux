@@ -1,0 +1,4 @@
+# Add PipeWire's AC-3 (Dolby Digital 5.1) HDMI profiles for AMD GPU HDMI/DP audio.
+# hdmi-ac3.conf includes default.conf, so the normal PCM profiles stay available.
+# Needs the ALSA a52 plugin (alsa-plugins built with --enable-a52).
+SUBSYSTEM=="sound", ACTION=="change", KERNEL=="card*", SUBSYSTEMS=="pci", ATTRS{vendor}=="0x1002", ENV{ACP_PROFILE_SET}="hdmi-ac3.conf"
