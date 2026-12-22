@@ -881,6 +881,11 @@ xrick:
 xbox:
   emulator: xemu
   core:     xemu
+xbox360recomp:
+  emulator: sh
+  core:     sh
+  options:
+    bezel: none
 xbox360:
   emulator: xenia-edge
   core:     xenia-edge

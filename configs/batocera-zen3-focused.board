@@ -88,7 +88,9 @@ BR2_PACKAGE_BATOCERA_AMSTRAD_SYSTEMS=y
 BR2_PACKAGE_BATOCERA_NEC_SYSTEMS=y
 BR2_PACKAGE_BATOCERA_ATARI_SYSTEMS=y
 BR2_PACKAGE_BATOCERA_ATARI_HANDHELD_SYSTEMS=n
-BR2_PACKAGE_BATOCERA_XBOX360_SYSTEMS=y
+# No Xenia: Xbox 360 games are native recompilations, run by the "sh" emulator
+# in the fork's xbox360recomp system.
+BR2_PACKAGE_BATOCERA_XBOX360_SYSTEMS=n
 
 # Required by SEGA_SYSTEMS: lindbergh-loader hard-depends on wine-x86 at the
 # Buildroot Makefile level (LINDBERGH_LOADER_DEPENDENCIES), but its own
@@ -115,7 +117,7 @@ BR2_PACKAGE_LIBENET=y
 # Microsoft Xbox (OG): xemu, hand-picked rather than via a manufacturer
 # umbrella — CONSOLE_SYSTEMS normally selects this but pulls in N64/
 # GameCube/PlayStation too, and this fork has no Microsoft-scoped umbrella
-# in manufacturer-systems/Config.in (Xbox 360/xenia not requested).
+# in manufacturer-systems/Config.in (Xbox 360/xenia is off above).
 BR2_PACKAGE_XEMU=y
 
 # Sega Chihiro (arcade Xbox hardware): upstream split this out of xemu into

@@ -3278,6 +3278,19 @@ pdp1:
 
      Spacewar é apenas para dois jogadores, se você tiver apenas um controlador conectado, ele controlará as duas naves.
 
+# Fork-only: native recompilations of Xbox 360 games, launched by shell scripts like ports.
+# A separate system (own rom folder) so the stock xbox360 one is left alone.
+xbox360recomp:
+  name: Xbox 360
+  manufacturer: Microsoft
+  release: 2005
+  hardware: console
+  platform: xbox360
+  theme: xbox360
+  comment_en: |
+    Native Linux recompilations of Xbox 360 games, launched by shell scripts ending in ".sh".
+    Name each script after its game: the scraper searches Xbox 360 by that file name.
+
 xbox360:
   name: Xbox 360
   manufacturer: Microsoft

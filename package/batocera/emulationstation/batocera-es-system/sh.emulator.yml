@@ -19,3 +19,6 @@ file_extensions:
   - squashfs
 systems:
   - ports
+  - name: xbox360recomp
+    file_extensions:
+      - sh
