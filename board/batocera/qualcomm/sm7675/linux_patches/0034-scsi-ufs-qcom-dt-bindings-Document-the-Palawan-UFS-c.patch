@@ -1,0 +1,30 @@
+From 0fcb2911f215cc7d285886c02e83c000f3564069 Mon Sep 17 00:00:00 2001
+From: Alexandr Zubtsov <devizure@mainlining.org>
+Date: Thu, 4 Jun 2026 11:10:38 +0300
+Subject: [PATCH 34/83] scsi: ufs: qcom: dt-bindings: Document the Palawan UFS
+ controller
+
+Document the UFS Controller on the Palawan Platform.
+
+Signed-off-by: Alexandr Zubtsov <devizure@mainlining.org>
+---
+diff --git a/Documentation/devicetree/bindings/ufs/qcom,sm8650-ufshc.yaml b/Documentation/devicetree/bindings/ufs/qcom,sm8650-ufshc.yaml
+index f132b1a..2f5a29e 100644
+--- a/Documentation/devicetree/bindings/ufs/qcom,sm8650-ufshc.yaml
++++ b/Documentation/devicetree/bindings/ufs/qcom,sm8650-ufshc.yaml
+@@ -21,6 +21,7 @@ select:
+           - qcom,kaanapali-ufshc
+           - qcom,maili-ufshc
+           - qcom,nord-ufshc
++          - qcom,palawan-ufshc
+           - qcom,sm8650-ufshc
+           - qcom,sm8750-ufshc
+   required:
+@@ -36,6 +37,7 @@ properties:
+           - qcom,kaanapali-ufshc
+           - qcom,maili-ufshc
+           - qcom,nord-ufshc
++          - qcom,palawan-ufshc
+           - qcom,sm8650-ufshc
+           - qcom,sm8750-ufshc
+       - const: qcom,ufshc

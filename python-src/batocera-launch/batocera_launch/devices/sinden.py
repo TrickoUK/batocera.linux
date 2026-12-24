@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 
 _logger = logging.getLogger(__name__)
 
+# the gun colour can follow the name: 'Sinden lightgun BLACK', ' RED', ' BLUE', ' P2'
 _SINDEN_NAME: Final = 'Sinden lightgun'
 
 # created by virtual-sindenlightgun-add, one per gun: the evsieve --control-fifo and a
@@ -64,7 +65,7 @@ async def sinden_gun_modes(guns: Guns, split_pump: bool, left_handed_players: Se
     left_handed_players: 1-based player numbers (the order of guns given to the games) whose gun has its front and
     rear buttons mirrored for a left hand grip.
     """
-    players = {gun.node: player for player, gun in enumerate(guns, start=1) if gun.name == _SINDEN_NAME}
+    players = {gun.node: player for player, gun in enumerate(guns, start=1) if gun.name.startswith(_SINDEN_NAME)}
     if not players or (not split_pump and not left_handed_players):
         yield
         return

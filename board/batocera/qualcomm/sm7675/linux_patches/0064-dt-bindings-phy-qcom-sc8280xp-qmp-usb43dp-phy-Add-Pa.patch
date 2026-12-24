@@ -1,0 +1,32 @@
+From 17e5cdb47b934286f68e8e66f2e39386ce850501 Mon Sep 17 00:00:00 2001
+From: Alexandr Zubtsov <devizure@mainlining.org>
+Date: Tue, 2 Jun 2026 23:51:53 +0300
+Subject: [PATCH 64/83] dt-bindings: phy: qcom,sc8280xp-qmp-usb43dp-phy: Add
+ Palawan QMP PHY
+
+Document QMP combo PHY for Palawan. Use fallback to indicate the
+compatibility of the QMP PHY on the Palawan with that on the SM8550.
+
+Signed-off-by: Alexandr Zubtsov <devizure@mainlining.org>
+---
+diff --git a/Documentation/devicetree/bindings/phy/qcom,sc8280xp-qmp-usb43dp-phy.yaml b/Documentation/devicetree/bindings/phy/qcom,sc8280xp-qmp-usb43dp-phy.yaml
+index 13e64fe..c69cc24 100644
+--- a/Documentation/devicetree/bindings/phy/qcom,sc8280xp-qmp-usb43dp-phy.yaml
++++ b/Documentation/devicetree/bindings/phy/qcom,sc8280xp-qmp-usb43dp-phy.yaml
+@@ -20,6 +20,8 @@ properties:
+           - enum:
+               - qcom,maili-qmp-usb3-dp-phy
+           - const: qcom,hawi-qmp-usb3-dp-phy
++              - qcom,palawan-qmp-usb3-dp-phy
++          - const: qcom,sm8550-qmp-usb3-dp-phy
+       - items:
+           - enum:
+               - qcom,eliza-qmp-usb3-dp-phy
+@@ -251,6 +253,7 @@ allOf:
+               - qcom,glymur-qmp-usb3-dp-phy
+               - qcom,hawi-qmp-usb3-dp-phy
+               - qcom,nord-qmp-usb3-dp-phy
++              - qcom,palawan-qmp-usb3-dp-phy
+               - qcom,sar2130p-qmp-usb3-dp-phy
+               - qcom,sc8280xp-qmp-usb43dp-phy
+               - qcom,sm6350-qmp-usb3-dp-phy

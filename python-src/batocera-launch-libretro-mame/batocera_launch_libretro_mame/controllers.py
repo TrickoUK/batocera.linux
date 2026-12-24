@@ -182,7 +182,7 @@ def _generate_combo_port_element(
     reversed: bool = False,
     mask: int | None = None,
     default: int | None = None,
-):
+) -> None:
     # Maps a keycode + button - for important keyboard keys when available
     config.add_sequence_port(
         mapping,
@@ -210,7 +210,7 @@ def _generate_analog_port_element(
     default: int,
     delta: int,
     axis: str = '',
-):
+) -> None:
     # Mapping analog to digital (mouse, etc)
     config.add_sequence_port(
         mapping,

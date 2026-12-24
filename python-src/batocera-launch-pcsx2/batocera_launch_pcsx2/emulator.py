@@ -31,7 +31,7 @@ from batocera_common.configparser import CaseSensitiveConfigParser
 from batocera_common.dataclasses import cached_dataclass, cached_property
 from batocera_common.paths import CACHE, CONFIGS
 from batocera_common.vulkan import get_vulkan_info
-from batocera_launch import Command, Emulator, HotkeysContext, Input, state_manager
+from batocera_launch import Command, Emulator, Gun, HotkeysContext, Input, state_manager
 from batocera_launch.paths import DATAINIT_DIR, configure_emulator
 
 _logger = logging.getLogger(__name__)
@@ -219,7 +219,10 @@ class Pcsx2(Emulator):
                     'The emulator will likely crash with SIGILL (illegal instruction).'
                 )
 
-        envcmd: dict[str, str | Path] = {'XDG_CONFIG_HOME': CONFIGS}
+        envcmd: dict[str, str | Path] = {
+            'XDG_CONFIG_HOME': CONFIGS,
+            **dict(Gun.get_envs_for_lightguns_sorting(self.guns)),
+        }
 
         # wheels won't work correctly when SDL_GAMECONTROLLERCONFIG is set. excluding wheels
         # from SDL_GAMECONTROLLERCONFIG doesn't fix too.
@@ -420,8 +423,9 @@ class Pcsx2(Emulator):
                 pcsx2_ini_config.set('EmuCore/GS', 'Adapter', '(Default)')
         pcsx2_ini_config.set('EmuCore/GS', 'Renderer', renderer)
 
-        # Ratio
-        pcsx2_ini_config.set('EmuCore/GS', 'AspectRatio', self.config.get('pcsx2_ratio', 'Auto 4:3/3:2'))
+        # Ratio: 4:3 under a bezel, Auto widens progressive games to 3:2 behind its sides
+        default_ratio = '4:3' if self.bezel is not None else 'Auto 4:3/3:2'
+        pcsx2_ini_config.set('EmuCore/GS', 'AspectRatio', self.config.get('pcsx2_ratio', default_ratio))
 
         # Vsync
         pcsx2_ini_config.set('EmuCore/GS', 'VsyncEnable', self.config.get('pcsx2_vsync', '0'))

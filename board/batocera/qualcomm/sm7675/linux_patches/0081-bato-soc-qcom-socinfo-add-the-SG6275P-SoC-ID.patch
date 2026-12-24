@@ -1,0 +1,18 @@
+From 3d0cd2072b1ba075d3e5ac751b88a87a4e3d1746 Mon Sep 17 00:00:00 2001
+From: Daniel Martin <dmanlfc@gmail.com>
+Date: Fri, 11 Dec 2026 21:13:11 +1000
+Subject: [PATCH 81/83] soc: qcom: socinfo: add the SG6275P SoC ID
+
+---
+diff --git a/drivers/soc/qcom/socinfo.c b/drivers/soc/qcom/socinfo.c
+index 5e3d846..1a5f49c 100644
+--- a/drivers/soc/qcom/socinfo.c
++++ b/drivers/soc/qcom/socinfo.c
+@@ -547,6 +547,7 @@ static const struct soc_id soc_id[] = {
+ 	{ qcom_board_id(QCS615) },
+ 	{ qcom_board_id(SA8797P) },
+ 	{ qcom_board_id(SM8975) },
++	{ qcom_board_id(SG6275P) },
+ 	{ qcom_board_id(CQ7790M) },
+ 	{ qcom_board_id(CQ7790S) },
+ 	{ qcom_board_id(SM8950) },

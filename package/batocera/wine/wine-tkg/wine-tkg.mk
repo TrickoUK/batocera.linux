@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-WINE_TKG_VERSION = 11.22
+WINE_TKG_VERSION = 11.23
 WINE_TKG_SITE = https://github.com/Kron4ek/wine-tkg
 WINE_TKG_SITE_METHOD = git
 WINE_TKG_LICENSE = LGPL-2.1+
@@ -364,8 +364,6 @@ define WINE_TKG_POST_INSTALL
 endef
 
 define WINE_TKG_64_POST_INSTALL
-	mkdir -p $(TARGET_DIR)/usr/wine/wine-tkg/bin
-	cp $(@D)/loader/wine64 $(TARGET_DIR)/usr/wine/wine-tkg/bin/wine64
 	rm -f $(TARGET_DIR)/usr/wine/wine-tkg/lib/wine/x86_64-unix/*.a
 endef
 

@@ -1,6 +1,6 @@
 --- a/Config.in
 +++ b/Config.in
-@@ -253,6 +253,7 @@
+@@ -254,6 +254,7 @@
        source "$BR2_EXTERNAL_BATOCERA_PATH/package/batocera/emulators/retroarch/libretro/libretro-gp32emu/Config.in"
        source "$BR2_EXTERNAL_BATOCERA_PATH/package/batocera/emulators/retroarch/libretro/libretro-fbalpha/Config.in"
        source "$BR2_EXTERNAL_BATOCERA_PATH/package/batocera/emulators/retroarch/libretro/libretro-fbneo/Config.in"
@@ -8,16 +8,16 @@
        source "$BR2_EXTERNAL_BATOCERA_PATH/package/batocera/emulators/retroarch/libretro/libretro-gw/Config.in"
        source "$BR2_EXTERNAL_BATOCERA_PATH/package/batocera/emulators/retroarch/libretro/libretro-prboom/Config.in"
        source "$BR2_EXTERNAL_BATOCERA_PATH/package/batocera/emulators/retroarch/libretro/libretro-mrboom/Config.in"
-@@ -425,6 +426,8 @@
-     source "$BR2_EXTERNAL_BATOCERA_PATH/package/batocera/emulators/drastic/Config.in"
+@@ -429,6 +430,8 @@
      source "$BR2_EXTERNAL_BATOCERA_PATH/package/batocera/emulators/pcsx2x6/Config.in"
      source "$BR2_EXTERNAL_BATOCERA_PATH/package/batocera/emulators/gametank-emulator/Config.in"
+     source "$BR2_EXTERNAL_BATOCERA_PATH/package/batocera/emulators/gopher64/Config.in"
 +    source "$BR2_EXTERNAL_BATOCERA_PATH/package/batocera/emulators/ares/Config.in"
 +    source "$BR2_EXTERNAL_BATOCERA_PATH/package/batocera/emulators/namco2x/Config.in"
    endmenu
  
    menu "WINE"
-@@ -742,6 +745,7 @@
+@@ -744,6 +747,7 @@
    source "$BR2_EXTERNAL_BATOCERA_PATH/package/batocera/libraries/cubeb/Config.in"
    source "$BR2_EXTERNAL_BATOCERA_PATH/package/batocera/libraries/dsp56300/Config.in"
    source "$BR2_EXTERNAL_BATOCERA_PATH/package/batocera/libraries/python-lazy-loader/Config.in"
@@ -25,9 +25,9 @@
  endmenu
  
  menu "Audio"
-@@ -792,3 +796,5 @@
- source "$BR2_EXTERNAL_BATOCERA_PATH/python-src/batocera-launch-pcsx2/Config.in"
+@@ -794,3 +798,5 @@
  source "$BR2_EXTERNAL_BATOCERA_PATH/python-src/batocera-launch-rpcs3/Config.in"
+ source "$BR2_EXTERNAL_BATOCERA_PATH/python-src/batocera-launch-xbased/Config.in"
  source "$BR2_EXTERNAL_BATOCERA_PATH/python-src/batocera-launch-xemu-chihiro/Config.in"
 +source "$BR2_EXTERNAL_BATOCERA_PATH/python-src/batocera-launch-ares/Config.in"
 +source "$BR2_EXTERNAL_BATOCERA_PATH/python-src/batocera-launch-namco2x/Config.in"

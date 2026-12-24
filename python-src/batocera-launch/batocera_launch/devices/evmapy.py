@@ -28,7 +28,8 @@ from collections import defaultdict
 from contextlib import AbstractAsyncContextManager
 from dataclasses import InitVar, dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, Literal, NotRequired, Self, TypedDict, cast
+from typing import TYPE_CHECKING, Final, Literal, NotRequired, Self, cast
+from typing_extensions import TypedDict
 
 from batocera_common.asyncio import create_ready_task, run
 from batocera_common.paths import CONFIGS
@@ -39,7 +40,7 @@ if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, Container, Mapping
     from types import TracebackType
 
-    from ..emulator import Emulator
+    from ..emulator import Emulator  # pyrefly: ignore[import-cycle]
     from .controller import Controller
     from .gun import Gun, Guns
 
@@ -48,7 +49,7 @@ _logger = logging.getLogger(__name__)
 _EVMAPY_RUN_DIR: Final = Path('/var/run/evmapy')
 
 
-class _EvmapyAction(TypedDict):
+class _EvmapyAction(TypedDict, closed=True):
     trigger: str | list[str]
     type: Literal['exec', 'key', 'mouse']
     target: str | list[str]
@@ -56,21 +57,26 @@ class _EvmapyAction(TypedDict):
     hold: NotRequired[float]
 
 
-class _EvmapyButton(TypedDict):
+class _EvmapyButtonBase(TypedDict):
     name: str
     code: int
 
 
-class _EvmapyAxis(_EvmapyButton):
+class _EvmapyButton(_EvmapyButtonBase, closed=True):
+    name: str
+    code: int
+
+
+class _EvmapyAxis(_EvmapyButtonBase, closed=True):
     min: float
     max: float
 
 
-class _EvmapyConfig(TypedDict):
+class _EvmapyConfig(TypedDict, closed=True):
     actions: list[_EvmapyAction]
     grab: bool
-    axes: NotRequired[list[_EvmapyAxis]]
-    buttons: NotRequired[list[_EvmapyButton]]
+    axes: list[_EvmapyAxis]
+    buttons: list[_EvmapyButton]
 
 
 class _KeysActionBase(TypedDict):
@@ -80,12 +86,12 @@ class _KeysActionBase(TypedDict):
     description: NotRequired[str]
 
 
-class _KeysAction(_KeysActionBase):
+class _KeysAction(_KeysActionBase, closed=True):
     type: Literal['exec', 'key']
     target: str | list[str]
 
 
-class _KeysMouseAction(_KeysActionBase):
+class _KeysMouseAction(_KeysActionBase, closed=True):
     type: Literal['mouse']
 
 
@@ -372,11 +378,16 @@ class EvmapyManager(AbstractAsyncContextManager['EvmapyManager', None]):
                 self.__write_gun_config(gun, actions, keys_file)
 
         # configure each player
-        for pad in self.controllers:
+        for i, pad in enumerate(self.controllers):
             if pad is None:
                 continue
             if (actions := pad_action_config.get(f'actions_player{pad.player_number}')) is not None:
-                self.__write_controller_config(pad, actions, keys_file)
+                try:
+                    self.__write_controller_config(pad, actions, keys_file)
+                except OSError as e:
+                    # the pad went away; a free slot lets the monitor configure it when it comes back
+                    _logger.warning('P%s not configured, %s is gone: %s', pad.player_number, pad.device_path, e)
+                    self.controllers[i] = None
 
         return True
 
@@ -391,8 +402,10 @@ class EvmapyManager(AbstractAsyncContextManager['EvmapyManager', None]):
 
         await run('batocera-evmapy', 'stop', capture_output=False)
         await asyncio.sleep(0.5)
-        await self.__prepare()
-        await run('batocera-evmapy', 'start', capture_output=False)
+        try:
+            await self.__prepare()
+        finally:
+            await run('batocera-evmapy', 'start', capture_output=False)
 
         _logger.info('>>> --- EVMAPY RECONFIGURATION COMPLETE ---')
 

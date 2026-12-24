@@ -44,6 +44,7 @@ from batocera_launch import (
     BatoceraException,
     Command,
     Emulator,
+    Gun,
     HotkeysContext,
     ParallelStartupTaskMixin,
     download,
@@ -696,24 +697,8 @@ class RPCS3(ParallelStartupTaskMixin, Emulator):
                 del vfs[mount]
 
         # Add Nodes if not in the file
-        if 'Core' not in rpcs3_yml_config:
-            rpcs3_yml_config['Core'] = {}
-        if 'Video' not in rpcs3_yml_config:
-            rpcs3_yml_config['Video'] = {}
-        if 'Audio' not in rpcs3_yml_config:
-            rpcs3_yml_config['Audio'] = {}
-        if 'Input/Output' not in rpcs3_yml_config:
-            rpcs3_yml_config['Input/Output'] = {}
-        if 'System' not in rpcs3_yml_config:
-            rpcs3_yml_config['System'] = {}
-        if 'Net' not in rpcs3_yml_config:
-            rpcs3_yml_config['Net'] = {}
-        if 'Savestate' not in rpcs3_yml_config:
-            rpcs3_yml_config['Savestate'] = {}
-        if 'Miscellaneous' not in rpcs3_yml_config:
-            rpcs3_yml_config['Miscellaneous'] = {}
-        if 'Log' not in rpcs3_yml_config:
-            rpcs3_yml_config['Log'] = {}
+        for section in ('Core', 'Video', 'Audio', 'Input/Output', 'System', 'Net', 'Savestate', 'Miscellaneous', 'Log'):
+            rpcs3_yml_config.setdefault(section, {})
 
         vulkan_info = await vulkan.get_vulkan_info()
         backend = self.config.get('rpcs3_gfxbackend', 'Vulkan') if vulkan_info else 'OpenGL'
@@ -894,7 +879,8 @@ class RPCS3(ParallelStartupTaskMixin, Emulator):
         if backend == 'Vulkan':
             assert vulkan_info is not None
 
-            vulkan_config = config['Video']['Vulkan'] = {}
+            vulkan_config: dict[str, object] = {}
+            config['Video']['Vulkan'] = vulkan_config
 
             if discrete_gpu := vulkan_info.active_discrete_gpu:
                 _logger.debug('A discrete GPU is available on the system. We will use that for performance')
@@ -1004,6 +990,7 @@ class RPCS3(ParallelStartupTaskMixin, Emulator):
             'XDG_CONFIG_HOME': CONFIGS,
             'XDG_CACHE_HOME': CACHE,
             'LC_ALL': 'C',
+            **dict(Gun.get_envs_for_lightguns_sorting(self.guns)),
         }
 
         installed = firmware.installed_version(self.config_dir)

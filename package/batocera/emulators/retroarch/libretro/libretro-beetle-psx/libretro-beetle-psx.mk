@@ -3,8 +3,8 @@
 # libretro-beetle-psx
 #
 ################################################################################
-# Version: Commits on Oct 3, 2026
-LIBRETRO_BEETLE_PSX_VERSION = 5ec9909f2654fb2041315a13fac0b704c5065c0e
+# Version: Commits on Dec 21, 2026
+LIBRETRO_BEETLE_PSX_VERSION = 0e58788ab10521f18a96c5b0a956589044a7c6c1
 LIBRETRO_BEETLE_PSX_SITE = $(call github,libretro,beetle-psx-libretro,$(LIBRETRO_BEETLE_PSX_VERSION))
 LIBRETRO_BEETLE_PSX_LICENSE = GPLv2
 LIBRETRO_BEETLE_PSX_DEPENDENCIES += retroarch
@@ -24,6 +24,11 @@ endif
 
 LIBRETRO_BEETLE_PSX_EXTRAOPT =
 LIBRETRO_BEETLE_PSX_OUTFILE = mednafen_psx_libretro.so
+
+ifneq ($(filter rpi4_64 rpi5_64,$(LIBRETRO_BEETLE_PSX_PLATFORM)),)
+# Lightrec force-includes system headers before rthreads.c can define _GNU_SOURCE.
+LIBRETRO_BEETLE_PSX_EXTRAOPT += EXTRA_FLAGS=-D_GNU_SOURCE
+endif
 
 # Batocera - SBC required_hw_api = "OpenGL Core >= 3.3 | Vulkan >= 1.0"
 ifeq ($(BR2_PACKAGE_BATOCERA_VULKAN)$(BR2_PACKAGE_BATOCERA_GLES3),yy)

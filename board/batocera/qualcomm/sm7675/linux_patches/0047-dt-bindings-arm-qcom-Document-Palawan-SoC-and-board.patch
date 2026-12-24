@@ -1,0 +1,26 @@
+From 041115f97b47623f33be9d729a340db4056208d1 Mon Sep 17 00:00:00 2001
+From: Alexandr Zubtsov <devizure@mainlining.org>
+Date: Tue, 2 Jun 2026 23:48:20 +0300
+Subject: [PATCH 47/83] dt-bindings: arm: qcom: Document Palawan SoC and board
+
+Document Palawan SoC bindings and Qualcomm Reference Device
+(QRD) board id
+
+Signed-off-by: Alexandr Zubtsov <devizure@mainlining.org>
+---
+diff --git a/Documentation/devicetree/bindings/arm/qcom.yaml b/Documentation/devicetree/bindings/arm/qcom.yaml
+index 121ca55..e295718 100644
+--- a/Documentation/devicetree/bindings/arm/qcom.yaml
++++ b/Documentation/devicetree/bindings/arm/qcom.yaml
+@@ -213,6 +213,11 @@ properties:
+               - nothing,asteroids
+           - const: qcom,milos
+ 
++      - items:
++          - enum:
++              - qcom,palawan-qrd
++          - const: qcom,palawan
++
+       - items:
+           - enum:
+               - microsoft,dempsey

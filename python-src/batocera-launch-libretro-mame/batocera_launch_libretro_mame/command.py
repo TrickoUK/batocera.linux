@@ -35,6 +35,7 @@ from batocera_launch_mame_common import (
     get_coco_autorun_command,
     get_fm7_autorun_command,
     get_generic_autorun_command,
+    set_up_coin_limit,
 )
 from batocera_launch_mame_common.paths import MAME_BIN_DIR
 
@@ -263,6 +264,8 @@ class MAMECommand(MAMEBase):
                 plugins_to_load.append('hiscore')
             if self.config.get_bool('coindropplugin'):
                 plugins_to_load.append('coindrop')
+            if set_up_coin_limit(self.config, self.saves_dir / 'plugins'):
+                plugins_to_load.append('coinlimit')
             # -offscreen_reload was removed from MAME's core options; the modern
             # equivalent is the bundled offscreenreload Lua plugin. Restricted to
             # libretro-mame itself (not mess/mamevirtual/same_cdi, which also route

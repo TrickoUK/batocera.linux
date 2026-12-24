@@ -15,6 +15,10 @@ define BATOCERA_MUSICD_INSTALL_TARGET_CMDS
 	    $(TARGET_DIR)/usr/share/batocera/services/radio
 	$(INSTALL) -Dm755 $(BR2_EXTERNAL_BATOCERA_PATH)/package/batocera/utils/batocera-musicd/musicd-service \
 	    $(TARGET_DIR)/usr/share/batocera/services/plex
+	$(INSTALL) -Dm755 $(BR2_EXTERNAL_BATOCERA_PATH)/package/batocera/utils/batocera-musicd/musicd-service \
+	    $(TARGET_DIR)/usr/share/batocera/services/jellyfin
+	$(INSTALL) -Dm755 $(BR2_EXTERNAL_BATOCERA_PATH)/package/batocera/utils/batocera-musicd/musicd-service \
+	    $(TARGET_DIR)/usr/share/batocera/services/audius
 endef
 
 $(eval $(generic-package))

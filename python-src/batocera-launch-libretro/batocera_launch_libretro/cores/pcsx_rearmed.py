@@ -36,7 +36,7 @@ class PcsxRearmed(RACore):
             'device': 260,
             'p1': 0,
             'p2': 1,
-            'gameDependant': [{'key': 'type', 'value': 'justifier', 'mapkey': 'device', 'mapvalue': '516'}],
+            'gameDependant': [{'key': 'type', 'value': 'justifier', 'mapkey': 'device', 'mapvalue': 516}],
         }
     }
 
@@ -89,9 +89,9 @@ class PcsxRearmed(RACore):
             core_options.set('pcsx_rearmed_frameskip_interval', frameskip)
 
         # Enhanced resolution at the cost of lower performance
-        match self.config.get('neon_enhancement'):
-            case 'enabled':
-                core_options.set('pcsx_rearmed_neon_enhancement_enable', 'enabled')
+        match enhancement := self.config.get('neon_enhancement'):
+            case 'enabled' | 'width' | 'height':
+                core_options.set('pcsx_rearmed_neon_enhancement_enable', enhancement)
                 core_options.set('pcsx_rearmed_neon_enhancement_no_main', 'disabled')
             case 'enabled_with_speedhack':
                 core_options.set('pcsx_rearmed_neon_enhancement_enable', 'enabled')
