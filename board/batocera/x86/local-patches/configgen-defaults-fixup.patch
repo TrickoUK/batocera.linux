@@ -161,7 +161,7 @@
    core:     mame
  psvita:
    options:
-@@ -152,8 +156,60 @@
+@@ -152,8 +156,63 @@
    emulator: vkquake3
    core:     vkquake3
  oricatmos:
@@ -209,6 +209,9 @@
 +ps2:
 +  emulator: libretro
 +  core:     pcsx2
++psp:
++  emulator: libretro
++  core:     ppsspp
 +psx:
 +  emulator: libretro
 +  core:     mednafen_psx

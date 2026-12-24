@@ -198,6 +198,9 @@ pet:
 ps2:
   emulator: libretro
   core:     pcsx2
+psp:
+  emulator: libretro
+  core:     ppsspp
 psx:
   emulator: libretro
   core:     mednafen_psx

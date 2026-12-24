@@ -1,0 +1,15 @@
+--- a/package/batocera/core/batocera-system/Config.in
++++ b/package/batocera/core/batocera-system/Config.in
+@@ -1152,9 +1152,9 @@
+ 												BR2_PACKAGE_BATOCERA_TARGET_H5	    || \
+ 												BR2_PACKAGE_BATOCERA_TARGET_H6
+ 
+-	# All XWayland boards should have enough pony for Redream
+-	select BR2_PACKAGE_REDREAM		if BR2_PACKAGE_BATOCERA_TARGET_X86_64_ANY || \
+-	                                   BR2_PACKAGE_BATOCERA_XWAYLAND
++	# Disabled for this fork: Redream dropped (Flycast covers the Dreamcast).
++	# select BR2_PACKAGE_REDREAM		if BR2_PACKAGE_BATOCERA_TARGET_X86_64_ANY || \
++	#                                    BR2_PACKAGE_BATOCERA_XWAYLAND
+ 
+ 	help
+ 	  Sega Dreamcast and Naomi/Atomiswave emulation support

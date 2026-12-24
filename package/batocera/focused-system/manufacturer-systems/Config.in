@@ -247,9 +247,9 @@ config BR2_PACKAGE_BATOCERA_SEGA_SYSTEMS
 	# Standalone Sega Model 1/2/3 is now keisho (upstream replaced sm2-emu and
 	# supermodel, 2026-11-16); selected via BATOCERA_ARCADE_SYSTEMS.
 
-	# libretro port of Supermodel (Sega Model 3), an extra core alongside the
-	# standalone one above. x86 only for now: needs OpenGL 4.1 core profile
-	select BR2_PACKAGE_LIBRETRO_SUPERMODEL	if BR2_PACKAGE_BATOCERA_TARGET_X86_64_ANY
+	# libretro port of Supermodel (Sega Model 3). Disabled: keisho covers
+	# Model 3. x86 only for now: needs OpenGL 4.1 core profile
+#	select BR2_PACKAGE_LIBRETRO_SUPERMODEL	if BR2_PACKAGE_BATOCERA_TARGET_X86_64_ANY
 
 	# Disabled for this fork: Demul dropped (Odin/MAME cover the Sega arcade systems).
 	# select BR2_PACKAGE_DEMUL		if BR2_PACKAGE_BATOCERA_WINE
@@ -282,11 +282,11 @@ config BR2_PACKAGE_BATOCERA_SONY_SYSTEMS
 							   !BR2_PACKAGE_BATOCERA_TARGET_RK3326	&& \
 							(!BR2_PACKAGE_BATOCERA_RPI_ANY || BR2_PACKAGE_BATOCERA_TARGET_BCM2712)
 
-	# PS2
-	select BR2_PACKAGE_PCSX2			if BR2_PACKAGE_BATOCERA_TARGET_X86_64_ANY || \
-	                                       BR2_PACKAGE_BATOCERA_TARGET_SM8250     || \
-	                                       BR2_PACKAGE_BATOCERA_TARGET_SM8550     || \
-										   BR2_PACKAGE_BATOCERA_TARGET_SM8750
+	# PS2 (standalone PCSX2 disabled, libretro-ps2 only)
+#	select BR2_PACKAGE_PCSX2			if BR2_PACKAGE_BATOCERA_TARGET_X86_64_ANY || \
+#	                                       BR2_PACKAGE_BATOCERA_TARGET_SM8250     || \
+#	                                       BR2_PACKAGE_BATOCERA_TARGET_SM8550     || \
+#										   BR2_PACKAGE_BATOCERA_TARGET_SM8750
 	select BR2_PACKAGE_LIBRETRO_PS2     if BR2_PACKAGE_BATOCERA_TARGET_X86_64_ANY
 #	select BR2_PACKAGE_PLAY				if BR2_PACKAGE_BATOCERA_TARGET_X86_64_ANY
 #	select BR2_PACKAGE_LIBRETRO_PLAY	if BR2_PACKAGE_BATOCERA_TARGET_X86_64_ANY
@@ -302,9 +302,9 @@ config BR2_PACKAGE_BATOCERA_SONY_SYSTEMS
 config BR2_PACKAGE_BATOCERA_SONY_HANDHELD_SYSTEMS
 	bool "batocera.linux Sony handheld systems/emulators"
 
-	# PSP
-	select BR2_PACKAGE_PPSSPP			if !BR2_PACKAGE_BATOCERA_TARGET_BCM2835 && \
-								           !BR2_PACKAGE_BATOCERA_TARGET_SM8250 # causes audio corruption
+	# PSP (standalone PPSSPP disabled, libretro-ppsspp only)
+#	select BR2_PACKAGE_PPSSPP			if !BR2_PACKAGE_BATOCERA_TARGET_BCM2835 && \
+#								           !BR2_PACKAGE_BATOCERA_TARGET_SM8250 # causes audio corruption
 	select BR2_PACKAGE_LIBRETRO_PPSSPP		if !BR2_PACKAGE_BATOCERA_TARGET_BCM2835
 
 	# Sony PS Vita

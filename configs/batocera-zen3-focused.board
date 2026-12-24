@@ -157,7 +157,8 @@ BR2_PACKAGE_LIBRETRO_GEOLITH=y
 # builds it with ARES_CORES=n64;sfc, not its full system list). An extra
 # opt-in choice alongside the existing mupen64plus/libretro-parallel-n64
 # (n64) and snes9x/bsnes (snes) cores NINTENDO_SYSTEMS already selects.
-BR2_PACKAGE_ARES=y
+# Disabled (2026-12-24); uncomment to bring it back.
+# BR2_PACKAGE_ARES=y
 
 # namco2x: prebuilt release binaries of the Namco 2x decompilation
 # (github.com/spacestate1/namco22-decompile), registered as an extra

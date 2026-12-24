@@ -1,0 +1,12 @@
+--- a/package/batocera/core/batocera-system/Config.in
++++ b/package/batocera/core/batocera-system/Config.in
+@@ -1177,6 +1177,7 @@
+ 
+ 	# Laserdic emulation
+-	select BR2_PACKAGE_HYPSEUS_SINGE		   # ALL
+-	select BR2_PACKAGE_HYPSEUS_SINGE_BEZELS    # ALL
++	# Disabled for this fork: no laserdisc games (daphne/singe systems).
++	# select BR2_PACKAGE_HYPSEUS_SINGE		   # ALL
++	# select BR2_PACKAGE_HYPSEUS_SINGE_BEZELS    # ALL
+ 
+ 	# Standalone Sega Model 1, 2 & 3 emulator
