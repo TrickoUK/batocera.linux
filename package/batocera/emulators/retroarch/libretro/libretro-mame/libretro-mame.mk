@@ -102,11 +102,10 @@ define LIBRETRO_MAME_INSTALL_TARGET_CMDS
     cp $(BR2_EXTERNAL_BATOCERA_PATH)/package/batocera/emulators/mame/blank.fmtowns \
         $(TARGET_DIR)/usr/share/mame/blank.fmtowns
 
-    # Copy coin drop and coin limit plugins
+    # Copy coin drop plugin
     mkdir -p $(TARGET_DIR)/usr/bin/mame/
     cp -R -u $(@D)/plugins $(TARGET_DIR)/usr/bin/mame/
     cp -R -u $(BR2_EXTERNAL_BATOCERA_PATH)/package/batocera/emulators/mame/coindrop \
-        $(BR2_EXTERNAL_BATOCERA_PATH)/package/batocera/emulators/mame/coinlimit \
         $(TARGET_DIR)/usr/bin/mame/plugins
 endef
 
