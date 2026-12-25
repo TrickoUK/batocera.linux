@@ -1,0 +1,31 @@
+a52: get the sample format through the FFmpeg 8/9 API
+
+FFmpeg 9 (libavcodec 63) removed AVCodec.sample_fmts. Use
+avcodec_get_supported_config(), available since libavcodec 61.13.100.
+
+--- a/a52/pcm_a52.c
++++ b/a52/pcm_a52.c
+@@ -1202,7 +1202,23 @@
+ 	rec->io.flags = SND_PCM_IOPLUG_FLAG_BOUNDARY_WA;
+ #endif
+ #ifdef USE_AVCODEC_FRAME
++#if LIBAVCODEC_VERSION_INT >= AV_VERSION_INT(61, 13, 100)
++	{
++		const void *fmts = NULL;
++
++		err = avcodec_get_supported_config(NULL, rec->codec,
++						   AV_CODEC_CONFIG_SAMPLE_FORMAT,
++						   0, &fmts, NULL);
++		if (err < 0 || !fmts) {
++			SNDERR("Cannot get codec sample formats");
++			err = -EINVAL;
++			goto error;
++		}
++		rec->av_format = *(const enum AVSampleFormat *)fmts;
++	}
++#else
+ 	rec->av_format = rec->codec->sample_fmts[0];
++#endif
+ 	rec->is_planar = av_sample_fmt_is_planar(rec->av_format);
+ #else
+ 	rec->av_format = AV_SAMPLE_FMT_S16;
