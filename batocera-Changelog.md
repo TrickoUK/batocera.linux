@@ -80,6 +80,7 @@
 - AYANEO Pocket S 2K volume buttons were swapped and its touchscreen and extra buttons did not work
 - AYN Odin could reboot instead of powering off
 - AYN Odin 3 and Odin 3 Portal headphones cut out at high volume
+- AYN Odin froze when going to sleep
 - Azahar could not load newly created save states
 - Backglass showed a different system to EmulationStation after waking from the screensaver on the system view
 - Black screen on X11 with NVIDIA Optimus and other PRIME setups, the compositor ran on the offload GPU
@@ -343,14 +344,14 @@
 - Linux Firmware to 20261124
 - libchdr (Nov 28, 2026), for reading CHD disk images
 - LLVM to 23.1.6
-- Mesa3D to 26.3.2
+- Mesa3D to 26.3.3
 - Nvidia 580 Legacy driver to 580.196.11
 - Nvidia Open Production driver to 620.85.02
 - Picom to v13
 - PipeWire to 1.6.6
 - Qt6 to 6.11.3
 - Qualcomm QCS6490 device kernel updated to 7.3.7
-- Qualcomm SDM845 device kernel updated to 7.3.7
+- Qualcomm SDM845 device kernel updated to 7.4
 - Qualcomm SM4450 device kernel updated to 7.4
 - Qualcomm SM6115 device kernel updated to 7.4
 - Qualcomm SM8250 device kernel updated to 7.4
@@ -358,6 +359,7 @@
 - Qualcomm SM8650 device kernel updated to 7.3.7
 - Qualcomm SM8750 device kernel updated to 7.4
 - Rockchip RK3326 device kernel updated to 7.4
+- Rockchip RK3328 device kernel updated to 7.4
 - Rockchip RK3562 device kernel updated to 7.4
 - Rockchip RK3568 device kernel updated to 7.4
 - Rockchip RK3576 device kernel updated to 7.4
@@ -367,7 +369,7 @@
 - Sound Open Firmware to 2026.09.2
 - Steam Deck DSP to 1.04-1
 - Touchegg to 2.0.18
-- U-Boot updated to 2026.10 on Allwinner H3, H5, H6, H616, H700 and T527 and Rockchip RK3288 and RK3399 devices
+- U-Boot updated to 2026.10 on Allwinner H3, H5, H6, H616, H700 and T527 and Rockchip RK3288, RK3328 and RK3399 devices
 - UWE5622 Wi-Fi and Bluetooth driver to Dec 10, 2026 build
 - VKD3D Proton to 3.2
 - Vulkan stack to 1.4.370
